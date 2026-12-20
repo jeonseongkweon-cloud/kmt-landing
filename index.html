@@ -980,7 +980,7 @@
   </div>
 
   <!-- ✅ 홈페이지 공지 데이터 -->
-  <script src="notice/data.js?v=20261221-wma"></script>
+  <script src="notice/data.js?v=20261221-winter-first"></script>
 
   <script>
     const $ = (id)=>document.getElementById(id);
@@ -1131,7 +1131,12 @@
       const box = $("recentNoticeGrid");
       if(!box) return;
 
-      const top3 = getHomeNotices().slice(0,3);
+      const recent = getHomeNotices();
+      const featuredUrl = "/notice/#2026-12-20";
+      const featured = recent.find(n => n.url === featuredUrl);
+      const top3 = (featured
+        ? [featured, ...recent.filter(n => n.url !== featuredUrl)]
+        : recent).slice(0,3);
       box.innerHTML = top3.map(n => `
         <a class="nCard" href="${escapeHtml((n.url && String(n.url).trim()) ? n.url : (KMT.noticePageUrl || "notice/"))}">
           <div class="nTop">
