@@ -336,7 +336,7 @@
     <footer>© <span id="y"></span> 계명태권도</footer>
   </div>
 
-  <script src="./data.js?v=20261221-wma"></script>
+  <script src="./data.js?v=20261221-christmas"></script>
 
   <script>
     const $ = (s)=>document.querySelector(s);
@@ -377,7 +377,7 @@
       let filtered = sorted;
 
       if(filterDate){
-        filtered = filtered.filter(n => safe(n.date).trim() === filterDate);
+        filtered = filtered.filter(n => safe(n.id || n.date).trim() === filterDate);
       }else{
         filtered = filtered.filter(n=>{
           const tagOk = (activeTag==="전체") ? true : (safe(n.tag||"공지").trim()===activeTag);
@@ -429,7 +429,7 @@
           <div class="actions">
             <button class="btn primary" data-toggle="${idx}">내용 보기</button>
             ${url ? `<a class="btn" href="${url}" target="_blank" rel="noopener">관련 링크</a>` : ``}
-            <button class="btn" data-copy="${date}">링크 복사</button>
+            <button class="btn" data-copy="${safe(n.id || date)}">링크 복사</button>
           </div>
         `;
 
