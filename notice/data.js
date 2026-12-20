@@ -1,6 +1,15 @@
 window.notices = [
 
   {
+    "date": "2026-12-20",
+    "tag": "특별프로그램",
+    "title": "2027 계명태권도 겨울방학 특별수련 안내",
+    "meta": "2027년 1월 11일(월)~2월 26일(금) · 태권도와 검도를 동시에!",
+    "content": "안녕하세요, 계명태권도입니다.<br><br>이번 겨울방학에는 태권도와 검도를 함께 배우는 특별수련을 진행합니다. 기존 수련생과 신규 수련생 모두 참여할 수 있습니다.<br><br><strong>특별수련 기간: 2027년 1월 11일(월)~2월 26일(금)</strong><br>오전 특별 1부 10:00~10:50 · 오전 특별 2부 11:00~11:50<br>오후 1부 3:00~3:50 · 2부 4:20~5:10(유치부 전용) · 3부 4:50~5:40(유치부 연계수업) · 4부 5:40~6:30<br>방학 중에는 오후 5부를 운영하지 않습니다.<br><br><a href=\"/notice/winter-training-2027.webp\" target=\"_blank\" rel=\"noopener\"><img src=\"/notice/winter-training-2027.webp\" width=\"1500\" height=\"2122\" alt=\"계명태권도 겨울방학 특별수련 포스터. 방학 전과 방학 중 수련시간 비교.\" style=\"display:block;width:100%;height:auto;max-width:760px;border-radius:12px;\" loading=\"lazy\" decoding=\"async\" /></a><br>수련반 문의: <a href=\"tel:01044772772\">010-4477-2772</a>",
+    "url": "/notice/#2026-12-20"
+  },
+
+  {
     date: "2026-09-29",
     tag: "행사·대회",
     title: "12월 12일 세계무대를 향한 우리 아이들의 도전이 시작됩니다",
