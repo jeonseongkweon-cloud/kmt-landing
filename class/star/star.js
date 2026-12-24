@@ -4,7 +4,7 @@ import { resolveStudentName } from "./smart-name-voice.js?v=100";
 
 const SINGLE_OWNER_EMAIL="class-admin@ipma.kr";
 const isSingleOwner=session=>String(session?.user?.email||"").trim().toLowerCase()===SINGLE_OWNER_EMAIL;
-const cfg=window.KMT_STAR_CONFIG,db=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}}),$=id=>document.getElementById(id);
+const cfg=window.KMT_STAR_CONFIG,db=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{global:{headers:{"X-Client-Info":"kmt-"+(localStorage.kmtDevice||(localStorage.kmtDevice=crypto.randomUUID()))}},auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}}),$=id=>document.getElementById(id);
 const MOBILE_STAR_QUERY="(max-width:760px), (max-width:1024px) and (pointer:coarse)";
 const mobileStarStyle=document.createElement("style");
 mobileStarStyle.textContent=`
@@ -399,7 +399,9 @@ function startOneShotVoice(mode,{retryCount=0}={}){
 }
 async function markAttendanceFromStar(student){
   if(state.session.status==="closed")throw new Error("종료된 수업입니다.");
-  const old=state.attendance.find(a=>a.student_id===student.id);
+  const old=latestAttendanceFor(student.id);
+  if(old&&["present","late"].includes(old.status)&&!old.checked_out_at)return;
+  if(!confirm(student.name+" 학생의 출석을 등록할까요? 문자는 발송되지 않습니다."))return;
   const payload={session_id:old?.session_id||state.session.id,student_id:student.id,attendance_date:localDate(),status:"present",checked_at:new Date().toISOString(),checked_out_at:null,points_awarded:1};
   const q=old?db.from("attendance").update(payload).eq("id",old.id):db.from("attendance").insert(payload);
   const {data,error}=await q.select("id,session_id,student_id,status,checked_at,checked_out_at").single();if(error)throw error;
