@@ -5,7 +5,7 @@ const VOICE_BUILD="262";
 const isSingleOwner=session=>String(session?.user?.email||"").trim().toLowerCase()===SINGLE_OWNER_EMAIL;
 
 const cfg=window.KMT_VOICE_CONFIG;
-const db=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
+const db=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{global:{headers:{"X-Client-Info":"kmt-"+(localStorage.kmtDevice||(localStorage.kmtDevice=crypto.randomUUID()))}},auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
 const $=id=>document.getElementById(id);
 const state={staff:null,periods:[],students:[],categories:[],period:null,session:null,recognition:null,listening:false,history:[],smartNameVoice:null,lastVoiceAlternatives:[]};
 const clean=v=>v==null?"":String(v).trim();
@@ -215,7 +215,7 @@ function studentMatches(text,period=null){
 }
 function categoryMatches(text){const t=text.replace(/\s/g,"");return state.categories.filter(c=>t.includes(clean(c.name).replace(/별$/,""))||t.includes(clean(c.code).toLowerCase()))}
 function choose(title,items,label){return new Promise(resolve=>{const d=$("choiceDialog"),list=$("choiceList");$("choiceTitle").textContent=title;list.innerHTML="";items.forEach(item=>{const b=document.createElement("button");b.type="button";b.innerHTML=label(item);b.onclick=()=>{d.close();resolve(item)};list.appendChild(b)});d.onclose=()=>resolve(null);d.showModal()})}
-function confirmCommand(message){return new Promise(resolve=>{const d=$("confirmDialog");$("confirmMessage").textContent=message;d.onclose=()=>resolve(d.returnValue==="confirm");d.showModal()})}
+function confirmCommand(message){return new Promise(resolve=>{const d=$("confirmDialog");$("confirmMessage").textContent=message;d.returnValue="";d.onclose=()=>resolve(d.returnValue==="confirm");d.showModal()})}
 async function resolveStudent(text,period){const matches=studentMatches(text,period);state.lastVoiceAlternatives=[];if(matches.length===1)return matches[0];if(matches.length>1)return choose("누구를 말씀하셨나요?",matches,s=>`${esc(s.name)} <small>${esc(s.student_code)}</small>`);return null}
 function defaultStarCategory(){
   const list=state.categories||[];
@@ -297,7 +297,8 @@ function playWelcomeLight(studentName){
 
 async function saveAttendance(student,status,period){
   if(!await hasPermission("attendance"))throw new Error("출석 처리 권한이 없습니다.");const session=await getSession(period,{create:true,open:true});
-  const{data:rows,error:e1}=await db.from("attendance").select("id,session_id,checked_at").eq("attendance_date",localDate()).eq("student_id",student.id).order("checked_at",{ascending:false}).limit(1);if(e1)throw e1;const old=rows?.[0]||null;
+  const{data:rows,error:e1}=await db.from("attendance").select("id,session_id,checked_at,status,checked_out_at").eq("attendance_date",localDate()).eq("student_id",student.id).order("checked_at",{ascending:false}).limit(1);if(e1)throw e1;const old=rows?.[0]||null;
+  if(status==="present"&&old&&!old.checked_out_at&&["present","late"].includes(old.status))return session;
   const payload={session_id:old?.session_id||session.id,student_id:student.id,attendance_date:localDate(),status,checked_at:new Date().toISOString(),checked_out_at:null,points_awarded:["present","late"].includes(status)?1:0};
   const r=old?await db.from("attendance").update(payload).eq("id",old.id):await db.from("attendance").insert(payload);if(r.error)throw r.error;return session;
 }
@@ -349,7 +350,7 @@ async function saveStar(student,category,period){if(!await hasPermission("star")
 async function saveMvp(student,period){if(!await hasPermission("mvp"))throw new Error("MVP 선정 권한이 없습니다.");const session=await getSession(period,{create:true,open:true});const r=await db.from("champions").upsert({session_id:session.id,student_id:student.id,title:"오늘의 챔피언",category_id:null},{onConflict:"session_id,title"});if(r.error)throw r.error;return session}
 async function saveFamilySpark(student){if(!await hasPermission("spark"))throw new Error("SPARK 확인 권한이 없습니다.");const r=await db.rpc("kmt_record_spark_together",{p_student_id:student.id,p_axis:"family",p_activity_code:"help_first",p_partner_student_id:null,p_partner_label:"가족",p_note:"계명아 음성명령 · 가족돕기",p_activity_date:localDate(),p_idempotency_key:crypto.randomUUID()});if(r.error)throw r.error;return r.data}
 async function setSession(period,mode){if(!await hasPermission("attendance"))throw new Error("수업 상태 변경 권한이 없습니다.");let session=await getSession(period,{create:mode==="open",open:mode==="open"});if(!session&&mode==="close")throw new Error("오늘 시작된 수업이 없습니다.");if(mode==="close"&&session.status!=="closed"){const r=await db.from("class_sessions").update({status:"closed",ended_at:new Date().toISOString()}).eq("id",session.id).select().single();if(r.error)throw r.error;session=r.data}return session}
-async function bulkPresent(period){if(!await hasPermission("attendance"))throw new Error("출석 처리 권한이 없습니다.");const session=await getSession(period,{create:true,open:true}),roster=rosterFor(period);for(const s of roster){const{data:rows,error}=await db.from("attendance").select("id,session_id,checked_at").eq("attendance_date",localDate()).eq("student_id",s.id).order("checked_at",{ascending:false}).limit(1);if(error)throw error;const old=rows?.[0]||null,payload={session_id:old?.session_id||session.id,student_id:s.id,attendance_date:localDate(),status:"present",checked_at:new Date().toISOString(),checked_out_at:null,points_awarded:1};const r=old?await db.from("attendance").update(payload).eq("id",old.id):await db.from("attendance").insert(payload);if(r.error)throw r.error}return roster.length}
+async function bulkPresent(period){if(!await hasPermission("attendance"))throw new Error("출석 처리 권한이 없습니다.");const session=await getSession(period,{create:true,open:true}),roster=rosterFor(period);for(const s of roster){const{data:rows,error}=await db.from("attendance").select("id,session_id,checked_at,status,checked_out_at").eq("attendance_date",localDate()).eq("student_id",s.id).order("checked_at",{ascending:false}).limit(1);if(error)throw error;const old=rows?.[0]||null;if(old&&!old.checked_out_at&&["present","late"].includes(old.status))continue;const payload={session_id:old?.session_id||session.id,student_id:s.id,attendance_date:localDate(),status:"present",checked_at:new Date().toISOString(),checked_out_at:null,points_awarded:1};const r=old?await db.from("attendance").update(payload).eq("id",old.id):await db.from("attendance").insert(payload);if(r.error)throw r.error}return roster.length}
 
 
 /* MULTI UPGRADE v2.0.0 */
@@ -536,7 +537,7 @@ async function runCommand(raw,{confidence=1,source="text",alternatives=[raw]}={}
     }
 
     const status=/지각/.test(normalized)?"late":/결석/.test(normalized)?"absent":/출석/.test(normalized)?"present":null;
-    if(status){const student=await resolveStudent(normalized,period);if(!student)throw new Error("출석 처리할 학생을 확인할 수 없습니다.");await saveAttendance(student,status,period);
+    if(status){const student=await resolveStudent(normalized,period);if(!student)throw new Error("출석 처리할 학생을 확인할 수 없습니다.");if(status!=="absent"&&!await confirmCommand(student.name+" 학생의 출석을 등록할까요? 문자는 발송되지 않습니다."))return;await saveAttendance(student,status,period);
       playWelcomeLight(student.name);const label={present:"출석",late:"지각",absent:"결석"}[status],msg=`${student.name} ${label} 완료`;result("ok",msg,`${period?.name||"현재 수업"}에 저장했습니다.`);say(msg);await logCommand({transcript:raw,normalized,commandType:"attendance",payload:{student_id:student.id,status,period_id:period?.id},status:"executed",resultText:msg,confidence,source});await syncSessionInfo();return}
 
     result("warn","아직 이해하지 못한 명령입니다.","‘명령 예시’를 눌러 사용할 수 있는 말을 확인해 주세요.");await logCommand({transcript:raw,normalized,commandType:"unknown",status:"rejected",resultText:"지원하지 않는 명령",confidence,source});
