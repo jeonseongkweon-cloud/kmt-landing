@@ -748,6 +748,29 @@
       color:#6e83a1;
       line-height:1.5;
     }
+    /* STAR CLASS 홍보 배너 (홈 전용) */
+    #starClassIntro{margin-top:14px}
+    .sc-promo{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,36%);align-items:center;overflow:hidden;min-height:216px;border:1px solid #bd9354;border-radius:22px;background:radial-gradient(ellipse at 82% 50%,#172940,#0b1429 58%,#080f20);color:#fff;box-shadow:0 14px 30px rgba(23,40,73,.16);text-decoration:none}
+    .sc-promo-copy{padding:22px 0 22px 28px;position:relative;z-index:1;min-width:0;word-break:keep-all}
+    .sc-promo-kicker{margin:0;color:#f1d296;font-size:12px;line-height:1.5;font-weight:700}
+    .sc-promo h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;margin:5px 0 9px;font-size:clamp(30px,4.8vw,53px);line-height:1.03;letter-spacing:-.055em;font-weight:900;color:#ffe3a4}
+    .sc-promo h2 span{font-size:14px;letter-spacing:-.02em;color:#e6edf6;font-weight:700}
+    .sc-promo-slogan{margin:0;font-size:clamp(16px,2.5vw,25px);font-weight:800;color:#fff;line-height:1.35;letter-spacing:-.035em}
+    .sc-promo-philosophy{margin:4px 0 13px;font-size:13px;color:#c6d0df}
+    .sc-promo-cta{display:inline-flex;gap:14px;align-items:center;min-height:38px;border-radius:7px;padding:6px 13px;background:#f1d08a;color:#16243c;font-size:13px;font-weight:800}
+    .sc-promo-art{display:block;width:100%;max-width:290px;height:auto;justify-self:center;mask-image:radial-gradient(ellipse,#000 47%,transparent 74%)}
+    .sc-promo:focus-visible{outline:3px solid #a76c17;outline-offset:3px}
+    @media(max-width:600px){
+      .sc-promo{min-height:184px;grid-template-columns:minmax(0,1fr) 34%;border-radius:18px}
+      .sc-promo-copy{padding:17px 0 17px 16px}
+      .sc-promo-kicker{font-size:10px}
+      .sc-promo h2{font-size:clamp(24px,7.6vw,37px);margin:6px 0 8px;gap:4px}.sc-promo h2 span{display:block;flex-basis:100%;font-size:11px}
+      .sc-promo-slogan{font-size:16px;line-height:1.35}
+      .sc-promo-philosophy{font-size:11px;margin:4px 0 10px}
+      .sc-promo-cta{font-size:12px;min-height:34px;padding:5px 10px}
+      .sc-promo-art{width:122%;max-width:unset;translate:-7% 0}
+    }
+
   </style>
 
   <script src="assets/site-nav.js?v=20261221-parent-nav" defer></script>
@@ -820,6 +843,20 @@
       <a class="tile" href="notice/"><div class="ico">📢</div><div class="label">공지사항</div><div class="sub">최근 소식</div></a>
     </div>
 
+    <!-- STAR CLASS 브랜드 소개 (기존 소개 영역을 이 위치로 이동) -->
+    <section id="starClassIntro" aria-labelledby="starClassTitle">
+      <a class="sc-promo" href="star-class/">
+        <div class="sc-promo-copy">
+          <p class="sc-promo-kicker">계명태권도 디지털 성장·동기부여 교육 시스템</p>
+          <h2 id="starClassTitle">STAR CLASS <span>스타클래스</span></h2>
+          <p class="sc-promo-slogan">작은 별 하나, 위대한 성장의 시작</p>
+          <p class="sc-promo-philosophy">경쟁보다 성장, 결과보다 노력</p>
+          <span class="sc-promo-cta">자세히 알아보기 <span aria-hidden="true">→</span></span>
+        </div>
+        <img class="sc-promo-art" src="star-class/assets/gold-star.webp" width="800" height="800" loading="lazy" decoding="async" alt="">
+      </a>
+    </section>
+
     <!-- 신규 학부모 안내 -->
     <section class="panel" id="intro">
       <div class="panelHeader">
@@ -843,19 +880,6 @@
       </div>
       <div class="items">
         <div class="scheduleGrid" id="scheduleGrid"></div>
-      </div>
-    </section>
-
-    <!-- 아이들의 성장 활동 -->
-    <section class="panel" id="starClassIntro">
-      <div class="panelHeader"><b>⭐ STAR CLASS</b></div>
-      <div class="items">
-        <div class="noteBox">
-          <b>별 하나가 아이의 자신감이 됩니다.</b><br/>
-          수련에서 발견한 노력에 별을 지급하고, 도장 모니터에 칭찬을 표시합니다.
-          별이 차곡차곡 쌓이면 오늘의 별로 아이의 성장을 함께 축하합니다.
-          친구와의 경쟁보다 각자의 도전과 변화를 응원합니다.
-        </div>
       </div>
     </section>
 
