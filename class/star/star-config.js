@@ -53,7 +53,6 @@ window.KMT_STAR_CONFIG = Object.freeze({
         if(src.includes("leader-change.wav"))next=0;
         else if(src.includes("star-room-entry.mp3"))next=Math.min(next,.68);
         else if(src.includes("all-star-cheer.mp3"))next=Math.min(next,.22);
-        else if(src.includes("growth-level-up.mp3"))next=Math.min(next,.38);
         return mediaVolume.set.call(this,next);
       }
     });
@@ -65,7 +64,6 @@ window.KMT_STAR_CONFIG = Object.freeze({
       const stack=String(new Error().stack||"");
       let next=value;
       if(stack.includes("playStarSound"))next=.0001;
-      else if(stack.includes("playGrowthSound")&&next>.0001)next=Math.max(.0001,next*.42);
       return ramp.call(this,next,endTime);
     };
   }
@@ -111,12 +109,12 @@ window.KMT_STAR_CONFIG = Object.freeze({
           }
           #pcAwardAllButton:hover{filter:brightness(1.13)}
 
-          #studentGrid .student.voice-hit{
+          #studentGrid .student.award-hit{
             z-index:20!important;
             animation:pcStarCardHit .95s cubic-bezier(.18,.88,.28,1.25)!important;
             box-shadow:0 0 0 4px rgba(255,224,96,.95),0 0 42px rgba(255,211,69,.82),0 0 78px rgba(255,171,42,.38)!important;
           }
-          #studentGrid .student.voice-hit::before{
+          #studentGrid .student.award-hit::before{
             content:"";
             position:absolute;
             inset:-30%;
@@ -125,10 +123,10 @@ window.KMT_STAR_CONFIG = Object.freeze({
             background:radial-gradient(circle,rgba(255,255,235,.92) 0 7%,rgba(255,226,92,.45) 18%,transparent 52%);
             animation:pcStarFlash .82s ease-out both!important;
           }
-          #studentGrid .student.voice-hit .photo{
+          #studentGrid .student.award-hit .photo{
             animation:pcStarPhotoFlash .92s ease-out both!important;
           }
-          #studentGrid .student.voice-hit .voice-plus{
+          #studentGrid .student.award-hit .award-plus{
             z-index:12!important;
             font-size:30px!important;
             color:#fff6a9!important;

@@ -1,0 +1,36 @@
+base bench
+attendance first [1017, 5, 64]
+{'finish': 667.6999999999534, 'after': 515.4000000000233, 'calls': ['attendance:insert', 'attendance:read', 'sms_outbox:read']}
+star first [5420, 41, 20]
+settled 43
+idle ['attendance:read', 'star_events:read', 'attendance:read', 'star_events:read']
+speed bench
+attendance first [539, 5, 64]
+{'busy': 5.399999999906868, 'finish': 227.89999999990687, 'after': 75.69999999995343, 'calls': ['attendance:insert']}
+star first [607, 6, 20]
+settled 10
+idle []
+base rounds
+attendance first [1025, 5, 64]
+{'finish': 519.5, 'after': 366.69999999995343, 'calls': ['attendance:insert', 'attendance:read', 'sms_outbox:read']}
+star first [5389, 41, 20]
+settled 43
+idle []
+speed rounds
+attendance first [523, 5, 64]
+{'busy': 5, 'finish': 200.69999999995343, 'after': 48.59999999997672, 'calls': ['attendance:insert']}
+star first [639, 6, 20]
+settled 10
+idle []
+base rounds
+attendance first [872, 5, 64]
+{'finish': 507.79999999993015, 'after': 356, 'calls': ['attendance:insert', 'attendance:read', 'sms_outbox:read']}
+star first [5579, 41, 20]
+settled 43
+idle []
+speed rounds
+attendance first [526, 5, 64]
+{'busy': 4.599999999976717, 'finish': 195.5, 'after': 43.699999999953434, 'calls': ['attendance:insert']}
+star first [586, 6, 20]
+settled 10
+idle []

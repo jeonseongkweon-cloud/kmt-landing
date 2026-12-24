@@ -1,21 +1,29 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SINGLE_OWNER_EMAIL="class-admin@ipma.kr";
+const SINGLE_OWNER_EMAIL="jeonseongkweon@gmail.com";
 const isSingleOwner=session=>String(session?.user?.email||"").trim().toLowerCase()===SINGLE_OWNER_EMAIL;
 
 const cfg=window.KMT_ATTENDANCE_CONFIG;
 const db=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{global:{headers:{"X-Client-Info":"kmt-"+(localStorage.kmtDevice||(localStorage.kmtDevice=crypto.randomUUID()))}},auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
 const $=id=>document.getElementById(id);
-const state={periods:[],students:[],session:null,records:[],smsRows:[],period:null,attendedOnly:false,sortMode:localStorage.getItem("kmt-attendance-sort")||"period",realtimeChannel:null,realtimeTimer:null,voice:{recognition:null,listening:false}};
+const state={periods:[],students:[],session:null,records:[],smsRows:[],period:null,attendedOnly:false,sortMode:localStorage.getItem("kmt-attendance-sort")||"period",realtimeChannel:null,realtimeTimer:null};
 const statusText={present:"출석",late:"출석",absent:"결석",cancelled:"미처리",checked_out:"귀가"};
 
 function clean(v){return v==null?"":String(v).trim()}
-function voiceAliases(s){return (s?.kmt_student_voice_aliases||[]).map(a=>clean(a.alias)).filter(Boolean)}
-function voiceNameKey(v){return clean(v).replace(/\s/g,"")}
 function escapeHtml(v){return clean(v).replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]))}
 function localDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:cfg.timezone,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
 function localTime(value=new Date()){return new Intl.DateTimeFormat("ko-KR",{timeZone:cfg.timezone,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(value))}
-function recordFor(id){return state.records.filter(r=>r.student_id===id).sort((a,b)=>new Date(b.checked_at)-new Date(a.checked_at))[0]}
+let indexedRecords, latestRecords;
+function recordFor(id){
+  if(indexedRecords!==state.records){
+    indexedRecords=state.records;latestRecords=new Map();
+    for(const row of state.records){
+      const old=latestRecords.get(row.student_id);
+      if(!old||Date.parse(row.checked_at)>Date.parse(old.checked_at))latestRecords.set(row.student_id,row);
+    }
+  }
+  return latestRecords.get(id);
+}
 function displayStatus(r){return r?.checked_out_at&&["present","late"].includes(r.status)?"checked_out":r?.status==="cancelled"?"":(r?.status||"")}
 function smsFor(attendanceId){return state.smsRows?.filter(r=>r.attendance_id===attendanceId)||[]}
 function smsLabel(rows){
@@ -54,16 +62,13 @@ async function reviewSms(button,student,record){
     if(result.error)throw result.error;
     toast("발송 요청 "+result.data+"건 등록");
   }catch(e){alert("문자 상태를 확인하세요. 자동 재시도하지 않습니다.\n"+e.message)}
-  finally{box.remove();button.disabled=false;reviewing=false;await loadAttendance()}
+  finally{box.remove();button.disabled=false;reviewing=false;await refreshSms()}
 }
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>el.classList.remove("show"),1800)}
 function setSaving(text){$("saveStatus").textContent=text}
 function playAttendanceSuccessSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=window.__kmtAttendanceAudio||(window.__kmtAttendanceAudio=new C());if(ctx.state==="suspended")ctx.resume();const now=ctx.currentTime;[[660,0],[990,.1]].forEach(([f,d],i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i?"triangle":"sine";o.frequency.setValueAtTime(f,now+d);g.gain.setValueAtTime(.0001,now+d);g.gain.exponentialRampToValueAtTime(i===1?.12:.1,now+d+.015);g.gain.exponentialRampToValueAtTime(.0001,now+d+.25);o.connect(g).connect(ctx.destination);o.start(now+d);o.stop(now+d+.27)})}catch(e){console.warn("[ATTENDANCE SOUND]",e)}}
 function speakAttendance(text){if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=1.14;u.pitch=1.15;u.volume=1;const voices=speechSynthesis.getVoices();u.voice=voices.find(v=>/ko-KR/i.test(v.lang))||null;speechSynthesis.speak(u)}
 function showAttendanceSuccess(student){const card=document.querySelector(`.student-card[data-student="${student.id}"]`);if(card){card.classList.remove("attendance-success");void card.offsetWidth;card.classList.add("attendance-success");setTimeout(()=>card.classList.remove("attendance-success"),900)}const old=$("attendanceSuccessFlash");old.innerHTML=`<span>✓</span><strong>${escapeHtml(student.name)}</strong><small>출석 완료!</small>`;old.hidden=false;clearTimeout(window.__attendanceSuccess);window.__attendanceSuccess=setTimeout(()=>old.hidden=true,1150);playAttendanceSuccessSound();speakAttendance(`${student.name} 출석 완료!`)}
-function setAttendanceVoiceState(listening,label="계명아",help="눌러서 말하기"){state.voice.listening=listening;const button=$("attendanceVoiceRemote");if(!button)return;button.classList.toggle("listening",listening);button.querySelector("strong").textContent=label;button.querySelector("small").textContent=help}
-function initAttendanceVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return false;if(state.voice.recognition)return true;const r=new SR();r.lang="ko-KR";r.continuous=false;r.interimResults=false;r.maxAlternatives=3;r.onstart=()=>setAttendanceVoiceState(true,"듣고 있어요","이름과 출석을 말해 주세요");r.onend=()=>setAttendanceVoiceState(false);r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")toast("Chrome 주소창의 마이크 권한을 허용해 주세요.");else if(e.error!=="no-speech"&&e.error!=="aborted")toast(`음성인식 오류: ${e.error}`)};r.onresult=async e=>{const text=clean(e.results?.[0]?.[0]?.transcript).replace(/[.!?。]/g,"");if(!/출석|왔어|왔어요|도착|왔다/.test(text)){toast("예: 김우리 출석이라고 말씀해 주세요.");return}const compact=text.replace(/\s/g,"");let hits=state.students.filter(s=>compact.includes(voiceNameKey(s.name)));if(!hits.length)hits=state.students.filter(s=>voiceAliases(s).some(alias=>compact.includes(voiceNameKey(alias))));if(hits.length!==1){toast(hits.length?"학생 이름을 한 명만 말씀해 주세요.":"학생 이름을 찾지 못했습니다.");return}setAttendanceVoiceState(true,"처리 중","잠시만 기다려 주세요");if(confirm(hits[0].name+" 학생의 출석을 등록할까요? 문자는 발송되지 않습니다."))await markStudent(hits[0],"present")};state.voice.recognition=r;return true}
-function toggleAttendanceVoice(){if(!state.session){toast("통합 출석판을 먼저 열어 주세요.");return}if(state.voice.listening){try{state.voice.recognition?.stop()}catch{};return}if(!initAttendanceVoice()){toast("이 브라우저는 음성인식을 지원하지 않습니다.");return}try{state.voice.recognition.start()}catch{toast("마이크를 다시 눌러 주세요.")}}
 function phoneDigits(v){return clean(v).replace(/\D/g,"")}
 function sharedPhoneStudents(student){
   const phones=new Set((student.guardians||[]).filter(g=>g.sms_enabled).map(g=>phoneDigits(g.phone)).filter(p=>p.length>=10));
@@ -87,6 +92,7 @@ async function boot(){
     $("loginScreen").hidden=false;
     return;
   }
+  if(!$("attendanceApp").hidden)return;
   $("loginScreen").hidden=true;
   $("attendanceApp").hidden=false;
   startClock();
@@ -96,7 +102,7 @@ async function boot(){
 async function loadPeriods(){
   const [pRes,sRes]=await Promise.all([
     db.from("class_periods").select("id,code,name,start_time,end_time,sort_order").eq("is_active",true).order("sort_order"),
-    db.from("students").select("id,student_code,name,photo_url,guardians(name,phone,sms_enabled),enrollments(class_period_id,class_label_raw,training_days,status),kmt_student_voice_aliases(id,alias,alias_key)").order("student_code")
+    db.from("students").select("id,student_code,name,photo_url,guardians(name,phone,sms_enabled),enrollments(class_period_id,class_label_raw,training_days,status)").order("student_code")
   ]);
   if(pRes.error||sRes.error){toast(`자료 조회 실패: ${(pRes.error||sRes.error).message}`);return}
   state.periods=pRes.data||[];state.students=(sRes.data||[]).filter(s=>(s.enrollments?.[0]?.status||s.enrollments?.status)==="재원");
@@ -115,7 +121,8 @@ function trainingDaysText(s){
 }
 function periodOrder(s){const id=enrollment(s).class_period_id,index=state.periods.findIndex(p=>p.id===id);return index<0?999:index}
 function attendanceStatusRank(s){const status=displayStatus(recordFor(s.id));return !status?0:status==="absent"?1:status==="checked_out"?2:3}
-function sortedStudents(){return [...state.students].sort((a,b)=>attendanceStatusRank(a)-attendanceStatusRank(b)||(state.sortMode==="name"?a.name.localeCompare(b.name,"ko"):periodOrder(a)-periodOrder(b)||a.name.localeCompare(b.name,"ko")))}
+const nameOrder=new Intl.Collator("ko");
+function sortedStudents(){return [...state.students].sort((a,b)=>attendanceStatusRank(a)-attendanceStatusRank(b)||(state.sortMode==="name"?nameOrder.compare(a.name,b.name):periodOrder(a)-periodOrder(b)||nameOrder.compare(a.name,b.name)))}
 async function openUnifiedBoard(){
   const period=state.periods.find(p=>p.code==="OTHER")||state.periods[0];
   if(!period){toast("활성 수업부가 없습니다.");return}
@@ -128,9 +135,40 @@ async function openUnifiedBoard(){
   $("periodScreen").hidden=true;$("classScreen").hidden=false;$("sessionDate").textContent=localDate();$("sessionTitle").textContent="전체 재원생 통합 출석판";$("sessionStatus").textContent="수업부와 관계없이 출석 · 귀가";setSaving("Supabase 자동저장");
 }
 
+let lastWriteVersion=0,readVersion=0, smsVersion=0, smsTimer, sessionTimer, fallback;
+function paint(){
+  renderStudents();renderTrials();updateStats();
+}
+function scheduleSms(){
+  clearTimeout(smsTimer);
+  if(!state.records.length||document.hidden)return;
+  const pending=!state.smsRows||state.smsRows.some(x=>["pending","sending"].includes(x.status));
+  smsTimer=setTimeout(refreshSms,pending?3500:30000);
+}
+async function refreshSms(){
+  const version=++smsVersion,ids=state.records.filter(x=>x.student_id).map(x=>x.id);
+  try{
+    const q=ids.length?await db.from("sms_outbox").select("attendance_id,status").in("attendance_id",ids):{data:[]};
+    if(version!==smsVersion)return;
+    const rows=q.error?null:q.data||[];
+    if(JSON.stringify(rows)!==JSON.stringify(state.smsRows)){state.smsRows=rows;renderStudents()}
+  }catch{
+    if(version===smsVersion){state.smsRows=null;renderStudents()}
+  }finally{if(version===smsVersion)scheduleSms()}
+}
 async function loadAttendance(){
-  const {data,error}=await db.from("attendance").select("*").eq("attendance_date",localDate()).order("checked_at");
-  if(error){toast(error.message);return}state.records=data||[];const ids=state.records.map(r=>r.id);if(ids.length){const q=await db.from("sms_outbox").select("attendance_id,status").in("attendance_id",ids);state.smsRows=q.error?null:q.data||[]}else state.smsRows=[];renderStudents();renderTrials();updateStats();
+  const version=++readVersion,day=localDate();
+  const {data,error}=await db.from("attendance").select("*").eq("attendance_date",day).order("checked_at");
+  if(day!==localDate())return;
+  if(version!==readVersion){if(version<=lastWriteVersion)scheduleRealtimeRefresh();return}
+  if(savingStudents.size){scheduleRealtimeRefresh();return}
+  if(error){toast(error.message);return}
+  if(JSON.stringify(state.records)!==JSON.stringify(data||[])){
+    state.records=data||[];
+    state.smsRows=state.records.length?null:[];
+    paint();
+  }else if(!$("studentGrid").children.length)paint();
+  await refreshSms();
 }
 
 function parentNameKey(value){return clean(value).normalize("NFKC").replace(/\s/g,"").toLocaleLowerCase("ko")}
@@ -151,8 +189,16 @@ function renderParentResults(students){
   };results.append(button)});
 }
 function renderStudents(){
-  const grid=$("studentGrid");grid.innerHTML="";const list=visibleStudents();$("emptyMessage").hidden=list.length>0;renderParentResults(list);
-  list.forEach(s=>{const r=recordFor(s.id),status=displayStatus(r);const card=document.createElement("article");card.className="student-card";card.dataset.status=status||"waiting";card.dataset.student=s.id;const photo=clean(s.photo_url),days=trainingDaysText(s);card.innerHTML=`<div class="student-main">${photo?`<img class="photo" src="${escapeHtml(photo)}" alt="">`:`<div class="photo photo-fallback">${escapeHtml(s.name.slice(0,2))}</div>`}<strong>${escapeHtml(s.name)}</strong>${days?`<span>${escapeHtml(days)}</span>`:""}<span class="status-pill">${status?statusText[status]:"미처리"}${r&&status?` · ${localTime(status==="checked_out"?r.checked_out_at:r.checked_at)}`:""}</span></div><div class="quick-actions"><button class="p" data-action="present">출석</button><button class="o" data-action="checked_out">귀가</button><button class="a" data-action="absent">결석</button><button class="w" data-action="cancelled">미선택</button></div>`;
+  const grid=$("studentGrid");const existing=new Map([...grid.children].map(c=>[c.dataset.student,c]));const list=visibleStudents();$("emptyMessage").hidden=list.length>0;renderParentResults(list);
+  list.forEach((s,index)=>{const r=recordFor(s.id),status=displayStatus(r);
+    const key=JSON.stringify([r,r&&!!state.smsRows,r&&smsFor(r.id),savingStudents.has(s.id)]);
+    const previous=existing.get(String(s.id));existing.delete(String(s.id));
+    if(previous?.viewKey===key){
+      if(grid.children[index]!==previous)grid.insertBefore(previous,grid.children[index]||null);
+      return;
+    }
+    previous?.remove();
+    const card=document.createElement("article");card.className="student-card";card.dataset.status=status||"waiting";card.dataset.student=s.id;const photo=clean(s.photo_url),days=trainingDaysText(s);card.innerHTML=`<div class="student-main">${photo?`<img loading="lazy" decoding="async" class="photo" src="${escapeHtml(photo)}" alt="">`:`<div class="photo photo-fallback">${escapeHtml(s.name.slice(0,2))}</div>`}<strong>${escapeHtml(s.name)}</strong>${days?`<span>${escapeHtml(days)}</span>`:""}<span class="status-pill">${status?statusText[status]:"미처리"}${r&&status?` · ${localTime(status==="checked_out"?r.checked_out_at:r.checked_at)}`:""}</span></div><div class="quick-actions"><button class="p" data-action="present">출석</button><button class="o" data-action="checked_out">귀가</button><button class="a" data-action="absent">결석</button><button class="w" data-action="cancelled">미선택</button></div>`;
     const present=["present","late"].includes(status);
     card.querySelector(".p").disabled=present;
     const rows=r?smsFor(r.id):[];
@@ -165,56 +211,73 @@ function renderStudents(){
         b.textContent="학부모 문자 발송";b.onclick=()=>reviewSms(b,s,r);card.append(b);
       }
     }
-    card.querySelectorAll("[data-action]").forEach(btn=>btn.onclick=()=>markStudent(s,btn.dataset.action));grid.appendChild(card)});
+    card.querySelectorAll("[data-action]").forEach(btn=>btn.onclick=ev=>{
+      const now=performance.now();
+      if(ev.detail>1||(ev.detail&&lastPress&&now-lastPress.time<450&&Math.hypot(ev.clientX-lastPress.x,ev.clientY-lastPress.y)<14))return;
+      lastPress={time:now,x:ev.clientX,y:ev.clientY};
+      markStudent(s,btn.dataset.action);
+    });card.viewKey=key;
+    if(savingStudents.has(s.id))showPending(card);
+    grid.insertBefore(card,grid.children[index]||null);
+  });
+  existing.forEach(c=>c.remove());
 }
 
 const savingStudents=new Set();
-let lastPresent=0;
-async function markStudent(student,status){
-  const key=student.id;
-  if(savingStudents.has(key))return;
-  if(status==="present"&&Date.now()-lastPresent<480){toast("학생을 확인하고 출석을 다시 눌러 주세요.");return}
-  if(status==="present")lastPresent=Date.now();
-  savingStudents.add(key);
-  try{await saveStudent(student,status)}
-  finally{savingStudents.delete(key)}
+function showPending(card){
+  card.setAttribute("aria-busy","true");
+  card.querySelector(".status-pill").textContent="처리 중…";
+  card.querySelectorAll("button").forEach(b=>b.disabled=true);
 }
-async function saveStudent(student,status){
-  if(state.session.status==="closed"){toast("종료된 수업입니다. 먼저 수업을 다시 열어주세요.");return}
-  const old=recordFor(student.id),current=displayStatus(old);
-  if(status==="cancelled"){
-    if(!old||!current){toast(`${student.name} · 이미 미선택 상태입니다.`);return}
-    const result=await db.from("attendance").update({status:"cancelled",checked_out_at:null,points_awarded:0}).eq("id",old.id).select().single();
-    if(result.error){toast(result.error.message);return}
-    await loadAttendance();setSaving("저장 완료");toast(`${student.name} · 미선택으로 복귀`);setTimeout(()=>setSaving("Supabase 자동저장"),700);return
+let lastPress;
+async function markStudent(student,status){
+  const key=student.id,old=recordFor(key),current=displayStatus(old);
+  if(!state.session||savingStudents.has(key))return;
+  if(state.session.status==="closed"||state.session.session_date!==localDate()){
+    toast("수업 날짜와 개강 상태를 확인해 주세요.");return
   }
   if(status==="present"&&["present","late"].includes(current))return;
-  if(status==="absent"&&current==="absent"){
-    const result=await db.from("attendance").update({status:"cancelled",checked_out_at:null,points_awarded:0}).eq("id",old.id).select().single();if(result.error){toast(result.error.message);return}await loadAttendance();toast(`${student.name} · ${statusText[status]} 취소`);return
+  if(status==="cancelled"&&!current)return;
+  if(status==="checked_out"&&(!old||!["present","late"].includes(old.status))){toast("먼저 출석 처리해 주세요.");return}
+  if(status==="absent"&&current==="absent")status="cancelled";
+  const payload=status==="checked_out"?{checked_out_at:old.checked_out_at?null:new Date().toISOString()}:
+    status==="cancelled"?{status,checked_out_at:null,points_awarded:0}:
+    {session_id:old?.session_id||state.session.id,student_id:key,attendance_date:localDate(),status,checked_at:new Date().toISOString(),checked_out_at:null,points_awarded:status==="present"?1:0};
+  savingStudents.add(key);lastWriteVersion=++readVersion;
+  const card=document.querySelector('.student-card[data-student="'+key+'"]');
+  if(card){card.viewKey=null;showPending(card)}
+  setSaving(student.name+" 저장 중…");
+  let saved;
+  try{
+    const table=db.from("attendance");
+    const query=old?table.update(payload).eq("id",old.id).eq("updated_at",old.updated_at):table.insert(payload);
+    const {data,error}=await query.select().single();
+    if(error||!data||data.student_id!==key||data.attendance_date!==localDate()||(old&&old.id!==data.id))
+      throw error||Error("출석 정보를 다시 확인하세요.");
+    saved=data;
+    state.records=state.records.filter(x=>x.id!==saved.id).concat(saved);
+    lastWriteVersion=++readVersion;
+  }catch(err){
+    setSaving("저장 확인 필요");toast(student.name+" · 저장 확인 필요 · "+err.message);
+    scheduleRealtimeRefresh();
+  }finally{
+    savingStudents.delete(key);renderStudents();updateStats();
   }
-  if(status==="checked_out"){
-    if(current==="checked_out"){const result=await db.from("attendance").update({checked_out_at:null}).eq("id",old.id).select().single();if(result.error){toast(result.error.message);return}await loadAttendance();toast(`${student.name} · 귀가 취소 · 출석 복귀`);return}
-    if(!old||!["present","late"].includes(old.status)){toast("먼저 출석 처리해 주세요.");return}
-    const result=await db.from("attendance").update({checked_out_at:new Date().toISOString()}).eq("id",old.id).select().single();
-    if(result.error){toast(result.error.message);return}await loadAttendance();toast(`${student.name} · 귀가`);return;
-  }
-  setSaving(`${student.name} 저장 중...`);const payload={session_id:old?.session_id||state.session.id,student_id:student.id,attendance_date:localDate(),status,checked_at:new Date().toISOString(),checked_out_at:null,points_awarded:status==="present"?1:0};
-  let result;if(old)result=await db.from("attendance").update(payload).eq("id",old.id).eq("updated_at",old.updated_at).select().single();else result=await db.from("attendance").insert(payload).select().single();
-  if(result.error){toast(result.error.message);setSaving("저장 오류");return}
-  const i=state.records.findIndex(r=>r.id===result.data.id);if(i>=0)state.records[i]=result.data;else state.records.push(result.data);await loadAttendance();setSaving("저장 완료");toast(`${student.name} · ${statusText[status]}`);if(status==="present")showAttendanceSuccess(student);setTimeout(()=>setSaving("Supabase 자동저장"),900);
+  if(!saved)return;
+  const label=statusText[displayStatus(saved)]||"미선택";
+  setSaving("저장 완료");toast(student.name+" · "+label);
+  if(status==="present")showAttendanceSuccess(student);
+  if(old||!state.smsRows)refreshSms();else scheduleSms();
 }
 
-function stopRealtime(){
-  if(state.realtimeTimer){clearTimeout(state.realtimeTimer);state.realtimeTimer=null}
-  if(state.realtimeChannel){db.removeChannel(state.realtimeChannel);state.realtimeChannel=null}
-}
-function scheduleRealtimeRefresh(){
+function scheduleRealtimeRefresh(event){
+  const row=event?.new;
+  if(event?.eventType!=="DELETE"&&row?.id&&row.updated_at&&state.records.some(x=>x.id===row.id&&x.updated_at===row.updated_at))return;
   clearTimeout(state.realtimeTimer);
-  state.realtimeTimer=setTimeout(async()=>{
-    if(!state.session)return;
-    await loadAttendance();
-    setSaving("LIVE 동기화");
-    setTimeout(()=>{if(state.session)setSaving("Supabase 자동저장 · LIVE")},700);
+  state.realtimeTimer=setTimeout(()=>{
+    if(!state.session||document.hidden)return;
+    if(savingStudents.size){scheduleRealtimeRefresh();return}
+    loadAttendance();
   },250);
 }
 async function syncSessionState(){
@@ -225,19 +288,24 @@ async function syncSessionState(){
   $("sessionStatus").textContent="수업부와 관계없이 출석 · 귀가";
 }
 function startRealtime(){
-  stopRealtime();
-  if(!state.session)return;
-  const sid=state.session.id,today=localDate();
-  state.realtimeChannel=db.channel(`kmt-attendance-live-${today}`)
-    .on("postgres_changes",{event:"*",schema:"public",table:"attendance",filter:`attendance_date=eq.${today}`},scheduleRealtimeRefresh)
-    .on("postgres_changes",{event:"*",schema:"public",table:"sms_outbox"},scheduleRealtimeRefresh)
-    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"class_sessions",filter:`id=eq.${sid}`},async()=>{await syncSessionState();scheduleRealtimeRefresh()})
+  if(state.realtimeChannel||!state.session)return;
+  const recover=()=>{if(!document.hidden){scheduleRealtimeRefresh();syncSessionState()}};
+  const offline=()=>{if(!fallback)fallback=setInterval(recover,5000)};
+  offline();
+  state.realtimeChannel=db.channel("kmt-attendance-live-"+localDate())
+    .on("postgres_changes",{event:"*",schema:"public",table:"attendance"},scheduleRealtimeRefresh)
     .subscribe(status=>{
-      if(status==="SUBSCRIBED")setSaving("Supabase 자동저장 · LIVE");
-      else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")setSaving("LIVE 재연결 중");
+      if(status==="SUBSCRIBED"){
+        clearInterval(fallback);fallback=null;setSaving("Supabase 자동저장 · LIVE");
+        recover();
+      }else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(status)){
+        offline();setSaving("LIVE 재연결 중");
+      }
     });
+  sessionTimer=setInterval(()=>{if(!document.hidden&&!fallback)syncSessionState()},30000);
+  document.addEventListener("visibilitychange",recover);
+  window.addEventListener("online",recover);
 }
-
 function updateStats(){
   const latest=state.students.map(s=>recordFor(s.id)).filter(Boolean),present=latest.filter(r=>["present","late"].includes(r.status)&&!r.checked_out_at).length,checkedOut=latest.filter(r=>["present","late"].includes(r.status)&&r.checked_out_at).length,absent=latest.filter(r=>r.status==="absent").length;$("statTotal").textContent=state.students.length;$("statPresent").textContent=present;$("statAbsent").textContent=absent;$("statCheckedOut").textContent=checkedOut;$("statTrial").textContent=state.records.filter(r=>r.status==="trial").length;$("statWaiting").textContent=Math.max(0,state.students.length-present-checkedOut-absent);
 }
@@ -296,6 +364,5 @@ $("parentNameSearch").oninput=renderStudents;
 $("parentNameSearch").onfocus=()=>renderParentResults(visibleStudents());
 $("parentNameSearch").onkeydown=event=>{if(event.key==="Escape")$("parentSearchResults").hidden=true};
 $("loginButton").onclick=login;$("logoutButton").onclick=async()=>{await db.auth.signOut();location.reload()};$("viewToggle").onclick=()=>{state.attendedOnly=!state.attendedOnly;$("viewToggle").textContent=state.attendedOnly?"전체 명단 보기":"현재 도장 학생만";renderStudents()};$("trialButton").onclick=()=>{$("trialForm").reset();$("trialMessage").textContent="";$("trialDialog").showModal()};$("trialCancel").onclick=()=>$("trialDialog").close();$("trialForm").onsubmit=addTrial;
-$("attendanceVoiceRemote").onclick=toggleAttendanceVoice;
 $("attendanceSortSelect").value=state.sortMode==="name"?"name":"period";$("attendanceSortSelect").onchange=e=>{state.sortMode=e.target.value;localStorage.setItem("kmt-attendance-sort",state.sortMode);renderStudents()};
 db.auth.onAuthStateChange((_e,s)=>{if(s&&$("attendanceApp").hidden)setTimeout(boot,0)});boot();

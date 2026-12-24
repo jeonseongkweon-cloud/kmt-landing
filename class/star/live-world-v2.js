@@ -17,8 +17,6 @@
     rocketMin: 10000, rocketMax: 18000,
     planeMin: 12000, planeMax: 20000,
     cometMin: 6000, cometMax: 12000,
-    characterPeekMin: 60000, characterPeekMax: 90000,
-    growthPopupMin: 90000, growthPopupMax: 120000
   });
   window.LIVE_WORLD_MODES = LIVE_MODES;
   window.LIVE_WORLD_CONFIG = LIVE_CONFIG;
@@ -52,14 +50,14 @@
 #starScreen .student.lwv2-wave .star-row:nth-child(1) .star-item:nth-child(1){animation-delay:0s!important}#starScreen .student.lwv2-wave .star-row:nth-child(1) .star-item:nth-child(2){animation-delay:.12s!important}#starScreen .student.lwv2-wave .star-row:nth-child(1) .star-item:nth-child(3){animation-delay:.24s!important}#starScreen .student.lwv2-wave .star-row:nth-child(1) .star-item:nth-child(4){animation-delay:.36s!important}#starScreen .student.lwv2-wave .star-row:nth-child(1) .star-item:nth-child(5){animation-delay:.48s!important}#starScreen .student.lwv2-wave .star-row:nth-child(2) .star-item:nth-child(1){animation-delay:.60s!important}#starScreen .student.lwv2-wave .star-row:nth-child(2) .star-item:nth-child(2){animation-delay:.72s!important}#starScreen .student.lwv2-wave .star-row:nth-child(2) .star-item:nth-child(3){animation-delay:.84s!important}#starScreen .student.lwv2-wave .star-row:nth-child(2) .star-item:nth-child(4){animation-delay:.96s!important}#starScreen .student.lwv2-wave .star-row:nth-child(2) .star-item:nth-child(5){animation-delay:1.08s!important}
 #starScreen .student.lwv2-award .star-main{animation:lwv2AwardCard 1.35s ease-out!important}#starScreen .student.lwv2-award .student-line h2{animation:lwv2NameEvent 1.15s ease-out!important}#starScreen .student.lwv2-award .star-item{animation:lwv2AwardStar .85s ease-out both!important}#starScreen .student.lwv2-award::after{content:"✨";position:absolute;z-index:14;right:8%;top:9%;font-size:30px;pointer-events:none;animation:lwv2AwardSpark 1.25s ease-out both}
 #starScreen .student.lwv2-leader .leader-badge{animation:lwv2Crown 2.2s ease-in-out!important}#starScreen .student.lwv2-leader::after{content:"✨";position:absolute;z-index:15;left:7px;top:4px;font-size:28px;pointer-events:none;animation:lwv2GoldDust 2.2s ease-out}
-.lwv2-drone,.lwv2-sky,.lwv2-peek,.lwv2-overlay,.lwv2-searchlight,.lwv2-particle{position:fixed;pointer-events:none}
+.lwv2-drone,.lwv2-sky,.lwv2-overlay,.lwv2-searchlight,.lwv2-particle{position:fixed;pointer-events:none}
 .lwv2-drone{top:0;left:0;z-index:32;width:142px;height:90px;display:grid;place-items:center;font-size:70px;filter:drop-shadow(0 9px 12px #0008);will-change:transform,opacity}.lwv2-drone::after{content:"STAR DRONE";position:absolute;top:76px;padding:3px 9px;border:1px solid #9de8ff88;border-radius:99px;background:#061b2eee;color:#e7fbff;font:900 12px sans-serif;white-space:nowrap}.lwv2-searchlight{z-index:29;border-radius:50%;border:2px solid #9feaffaa;background:radial-gradient(circle,#bdf5ff40,transparent 68%);box-shadow:0 0 35px #7cddff77;animation:lwv2Search 1.4s ease-out both}.lwv2-particle{z-index:34;font-size:25px;animation:lwv2Particle 1.25s ease-out both}
 .lwv2-sky{top:0;left:0;z-index:28;font-size:64px;will-change:transform,opacity;filter:drop-shadow(0 0 13px #ffe371cc)}.lwv2-sky::after{content:"";position:absolute;right:30px;top:23px;width:125px;height:7px;background:linear-gradient(90deg,transparent,#aeeaff66,#ffd76ccc);filter:blur(2px)}
 .lwv2-sky.lwv2-rocket::after{width:165px;height:12px;background:linear-gradient(90deg,transparent,#ff6b2788,#ffe17a);box-shadow:0 0 15px #ff9a35;transform:rotate(-28deg);transform-origin:right center}
 .lwv2-sky.lwv2-comet::after{width:200px;height:6px;background:linear-gradient(90deg,transparent,#91dcff99,#fff);transform:rotate(24deg);transform-origin:right center}
 .lwv2-sky.lwv2-plane span{display:block;transform:rotate(45deg)}
 .lwv2-sky.lwv2-plane::after{width:110px;height:3px;background:linear-gradient(90deg,transparent,#d9f4ff99)}
-.lwv2-peek{z-index:36;right:14px;bottom:12px;width:220px;padding:10px;border:2px solid #ffe17aaa;border-radius:24px;background:#071c30ee;text-align:center;transform:translateX(125%);animation:lwv2Peek 3s ease-in-out both}.lwv2-peek img{display:block;width:100%;height:185px;object-fit:contain}.lwv2-peek strong{display:block;color:#ffe47d;font-size:24px}
+
 .lwv2-overlay{inset:0;z-index:5700;display:grid;place-items:center;background:radial-gradient(circle,#244f7a77,#020914e8);animation:lwv2OverlayIn .25s ease-out}.lwv2-overlay-card{position:relative;width:min(850px,92vw);padding:24px 32px;border:4px solid #ffe274;border-radius:30px;background:#08223a;box-shadow:0 0 70px #ffc83f77;text-align:center}.lwv2-overlay-card h2{margin:0;color:#ffe36e;font-size:clamp(46px,6vw,86px)}.lwv2-overlay-card img{display:block;width:auto;max-width:65vw;height:min(47vh,460px);margin:auto;object-fit:contain}.lwv2-overlay-card strong{display:block;font-size:clamp(25px,3vw,42px)}.lwv2-overlay-card p{margin:8px;color:#cceaff;font-size:22px;font-weight:900}.lwv2-overlay-card.milestone{animation:lwv2Milestone .55s cubic-bezier(.2,.9,.2,1.25)}
 @keyframes lwv21NameShimmer{0%,18%{opacity:0;background-position:150% 0}35%,62%{opacity:1}82%,100%{opacity:0;background-position:-75% 0}}
 @keyframes lwv21StarSparkle{0%,67%,100%{opacity:0;transform:translateY(0) scale(1) rotate(0);filter:brightness(1)}76%{opacity:1;transform:translateY(-2px) scale(1.23) rotate(5deg);filter:brightness(1.55) drop-shadow(0 0 8px #ffe36f)}86%{opacity:.22;transform:scale(1.05)}}
@@ -70,8 +68,7 @@
 @keyframes lwv2AwardCard{0%,100%{transform:scale(1)}35%{transform:scale(1.045) translateY(-4px);filter:drop-shadow(0 0 15px #ffd64f)}65%{transform:scale(1.02)}}@keyframes lwv2AwardStar{0%,100%{transform:scale(1)}45%{transform:scale(1.3);filter:brightness(1.7) drop-shadow(0 0 10px #fff08b)}}@keyframes lwv2AwardSpark{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1.4) rotate(20deg)}100%{opacity:0;transform:translateY(45px) rotate(55deg)}}
 @keyframes lwv2Crown{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-10px) scale(1.18);filter:drop-shadow(0 0 12px #fff1a1)}65%{transform:translateY(-4px) rotate(5deg)}}@keyframes lwv2GoldDust{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:translateY(8px) scale(1.3)}100%{opacity:0;transform:translateY(58px) rotate(35deg)}}
 @keyframes lwv2Search{0%,100%{opacity:0;transform:scale(.7)}30%,72%{opacity:1;transform:scale(1)}}@keyframes lwv2Particle{0%{opacity:0;transform:translateY(-12px) scale(.5)}28%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:translateY(62px) rotate(50deg)}}
-@keyframes lwv2Peek{0%,100%{transform:translateX(125%);opacity:0}18%,78%{transform:translateX(0);opacity:1}}@keyframes lwv2OverlayIn{from{opacity:0}to{opacity:1}}@keyframes lwv2Milestone{from{opacity:0;transform:scale(.55)}70%{transform:scale(1.06)}to{transform:scale(1)}}
-@media(max-width:760px){.lwv2-drone{width:94px;height:66px;font-size:48px}.lwv2-drone::after{top:55px;font-size:9px}.lwv2-sky{font-size:40px}.lwv2-sky::after{max-width:100px}.lwv2-peek,.lwv2-overlay{display:none!important}.lwv2-particle{font-size:18px}}
+@media(max-width:760px){.lwv2-drone{width:94px;height:66px;font-size:48px}.lwv2-drone::after{top:55px;font-size:9px}.lwv2-sky{font-size:40px}.lwv2-sky::after{max-width:100px}.lwv2-particle{font-size:18px}}
 @media(prefers-reduced-motion:reduce){#starScreen .student h2::after,#starScreen .student .star-item::after,#starScreen .student .photo{animation:none!important}}
 `;
     document.head.appendChild(style);
@@ -87,7 +84,6 @@
       { type: "rocket", level: 2, min: LIVE_CONFIG.rocketMin, max: LIVE_CONFIG.rocketMax },
       { type: "plane", level: 2, min: LIVE_CONFIG.planeMin, max: LIVE_CONFIG.planeMax },
       { type: "comet", level: 2, min: LIVE_CONFIG.cometMin, max: LIVE_CONFIG.cometMax },
-      { type: "peek", level: 2, min: LIVE_CONFIG.characterPeekMin, max: LIVE_CONFIG.characterPeekMax }
     ];
     jobs.forEach((job, index) => { job.nextAt = now() + random(index < 3 ? job.min * .35 : job.min * .55, index < 3 ? job.max * .65 : job.max * .78); });
 
@@ -95,7 +91,7 @@
     const cards = () => [...grid.querySelectorAll(":scope > .student[data-student]")].filter(visible);
     // Missing optional overlays are not open UI. !undefined previously blocked every tick.
     const uiBusy = () => document.hidden || !visible(screen) ||
-      ["starBurst", "growthCelebration", "classShowOverlay", "systemMenu"].some(id => visible(document.getElementById(id))) ||
+      ["starBurst", "classShowOverlay", "systemMenu"].some(id => visible(document.getElementById(id))) ||
       !!document.querySelector("dialog[open]");
     const record = (type, detail = {}) => { state.events.push({ type, at: Date.now(), ...detail }); if (state.events.length > 160) state.events.splice(0, 40); document.dispatchEvent(new CustomEvent(`kmt:live-world:${type}`, { detail })); };
     const occupy = (type, duration) => { state.busyType = type; state.busyUntil = now() + duration; record(type); };
@@ -129,12 +125,9 @@
       spawn();if(shower)spawn(280);
       occupy(type,duration+(shower?280:0)+200);return true;
     };
-    const growthData = () => { const stageEl=document.querySelector("#growthStages .growth-stage"), score=document.getElementById("growthScore")?.textContent||"", next=document.getElementById("growthNext")?.textContent?.replace(/\s+/g," ").trim()||""; return { stage:Math.max(1,Number(stageEl?.dataset.stage||1)), image:stageEl?.querySelector("img")?.src||"", score, next }; };
-    const runPeek = () => { const g=growthData(); if(!g.image)return false; const el=document.createElement("div");el.className="lwv2-peek";el.innerHTML=`<img src="${g.image}" alt=""><strong>${g.stage} / 7</strong>`;document.body.appendChild(el);cleanup(el,3200);occupy("peek",3200);return true; };
-    const runGrowth = () => { const g=growthData(), el=document.createElement("div"); if(!g.image)return false;el.className="lwv2-overlay";el.innerHTML=`<div class="lwv2-overlay-card"><h2>우리 반 공동성장</h2><img src="${g.image}" alt="공동성장 ${g.stage}단계"><strong>${g.stage} / 7</strong><p>${g.score}</p><p>${g.next}</p></div>`;document.body.appendChild(el);cleanup(el,4200);occupy("growth",4200);return true; };
     const showMilestone = (card, total) => { const name=card?.querySelector("h2")?.textContent||"STAR HERO", el=document.createElement("div");el.className="lwv2-overlay";el.innerHTML=`<div class="lwv2-overlay-card milestone"><h2>${total===10?"🌟 STAR 10 달성!":"⭐ 5 STAR!"}</h2><strong>${name}</strong><p>${"⭐".repeat(Math.min(total,10))}</p></div>`;document.body.appendChild(el);const duration=total===10?3900:3000;cleanup(el,duration);occupy(`milestone:${total}`,duration); };
 
-    const runners = { small:runSmall, leader:runLeader, drone:runDrone, rocket:()=>runSky("rocket"), comet:()=>runSky("comet"), plane:()=>runSky("plane"), peek:runPeek };
+    const runners = { small:runSmall, leader:runLeader, drone:runDrone, rocket:()=>runSky("rocket"), comet:()=>runSky("comet"), plane:()=>runSky("plane"),  };
     const schedule = job => { job.nextAt = now() + random(job.min, job.max); };
     const tick = () => {
       const t=now();
@@ -149,7 +142,7 @@
 
     const prepareAlwaysOn = root => { const scope=root instanceof Element?root:grid; const names=scope.matches?.(".student-line h2")?[scope]:[...(scope.querySelectorAll?.(".student-line h2")||[])]; names.forEach(name=>name.dataset.liveName=name.textContent.trim()); };
     prepareAlwaysOn(grid);
-    new MutationObserver(mutations => { for(const mutation of mutations){ for(const node of mutation.addedNodes){ if(!(node instanceof Element))continue; prepareAlwaysOn(node); const plus=node.matches?.(".voice-plus")?node:node.querySelector?.(".voice-plus"); if(!plus||!/⭐\s*\+1/.test(plus.textContent||""))continue; const card=plus.closest(".student"); if(!card)continue; runCardClass(card,"lwv2-award",1400);record("award",{studentId:card.dataset.student});setTimeout(()=>{const total=Number(card.querySelector(".star-count")?.dataset.starCount||0);if(total===5||total===10)state.queue.push({card,total});},120); } } }).observe(grid,{childList:true,subtree:true});
+    new MutationObserver(mutations => { for(const mutation of mutations){ for(const node of mutation.addedNodes){ if(!(node instanceof Element))continue; prepareAlwaysOn(node); const plus=node.matches?.(".award-plus")?node:node.querySelector?.(".award-plus"); if(!plus||!/⭐\s*\+1/.test(plus.textContent||""))continue; const card=plus.closest(".student"); if(!card)continue; runCardClass(card,"lwv2-award",1400);record("award",{studentId:card.dataset.student});setTimeout(()=>{const total=Number(card.querySelector(".star-count")?.dataset.starCount||0);if(total===5||total===10)state.queue.push({card,total});},120); } } }).observe(grid,{childList:true,subtree:true});
 
     const snapshot = () => { const times=state.events.map(e=>e.at), gaps=times.slice(1).map((t,i)=>t-times[i]); return { config:LIVE_CONFIG, mode:LIVE_CONFIG.mode, busyType:state.busyType, cardCount:cards().length, uiBusy:uiBusy(), jobs:jobs.map(j=>({type:j.type,nextInMs:Math.max(0,j.nextAt-now())})), eventCount:state.events.length, events:[...state.events], longestEventStartGapMs:gaps.length?Math.max(...gaps):0, running:!!state.timer }; };
     window.LIVE_EVENT_MANAGER = { version:"2.2.0", config:LIVE_CONFIG, modes:LIVE_MODES, snapshot, testEvent(type){const card=cards()[0];if(type==="milestone5"||type==="milestone10"){state.queue.unshift({card,total:type==="milestone10"?10:5});return true}if(uiBusy()||state.busyUntil>now())return false;const runner=runners[type];return runner?runner():false}, stop(){clearTimeout(state.timer);state.timer=null} };
