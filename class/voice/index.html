@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#071425">
   <meta name="robots" content="noindex,nofollow">
-  <title>계명아 음성리모컨 | 계명태권도 CLASS</title>
+  <title>수업 리모컨 | 계명태권도 CLASS</title>
   <link rel="icon" href="../../assets/icons/kmt_favicon_48.png">
-  <link rel="stylesheet" href="voice.css?v=2710">
-</head>
+  <link rel="stylesheet" href="voice.css?v=20261225-speed1">
+<style>.control-grid{grid-template-columns:1fr}</style></head>
 <body><div class="effect-control-panel" id="effectControlPanel"><button type="button" data-effect="applause">👏 박수</button><button type="button" data-effect="fireworks">🎆 폭죽</button><button type="button" data-effect="best">🌟 최고</button><button type="button" data-effect="champion">🏆 챔피언</button></div>
   <div class="sound-control-bar" id="soundControlBar"><button type="button" id="soundToggleBtn" class="sound-toggle" aria-pressed="true">🔊 SOUND ON</button><label class="sound-volume-label"><span id="soundStatusText">효과음 85%</span><input id="soundVolumeRange" type="range" min="0" max="100" step="5" value="85" aria-label="효과음 크기"></label></div>
 
@@ -20,10 +20,10 @@
 
     <main class="shell">
       <section class="hero panel">
-        <p class="eyebrow">VOICE REMOTE</p>
-        <h1>계명아, 수업을 도와줘.</h1>
-        <p>말하거나 직접 입력하세요. 중요한 명령은 실행 전에 다시 확인합니다.</p>
-        <div class="staff-line"><span id="staffLabel">CLASS 관리자</span><span id="recognitionState">대기</span></div>
+        <p class="eyebrow">CLASS REMOTE</p>
+        <h1>수업 리모컨</h1>
+        <p>학생 이름과 명령을 직접 입력하세요. 중요한 명령은 실행 전에 다시 확인합니다.</p>
+        <div class="staff-line"><span id="staffLabel">CLASS 관리자</span></div>
       </section>
 
       <section class="control-grid">
@@ -38,16 +38,11 @@
           </div>
         </article>
 
-        <article class="panel mic-panel">
-          <button id="micButton" class="mic-button" aria-label="음성명령 시작"><span>🎙️</span><strong>계명아</strong><small>눌러서 말하기</small></button>
-          <p id="speechSupport"></p>
-        </article>
       </section>
 
       <section class="panel command-panel">
         <div class="section-head"><div><p class="eyebrow">COMMAND</p><h2>명령 입력</h2></div><button id="helpButton" class="ghost">명령 예시</button></div>
-        <div class="command-row"><input id="commandInput" autocomplete="off" placeholder="예: 계명아, 김민준 출석"><button id="runButton">실행</button></div>
-        <div id="heardBox" class="heard-box" hidden><span>인식된 말</span><strong id="heardText"></strong><small id="confidenceText"></small></div>
+        <div class="command-row"><input id="commandInput" autocomplete="off" placeholder="예: 김민준 출석"><button id="runButton">실행</button></div>
         <div id="resultBox" class="result-box"><span>결과</span><strong id="resultText">명령을 기다리고 있습니다.</strong><small id="resultDetail"></small></div>
       </section>
 
@@ -76,7 +71,7 @@
 
   <dialog id="helpDialog">
     <form method="dialog">
-      <h2>말할 수 있는 명령</h2>
+      <h2>입력할 수 있는 명령</h2>
       <div class="help-list">
         <p>“민규 출석” / “민규야 어서 와” / “민규 별”</p><p>“민규 인사 잘했어” / “민규 MVP” / “민규 최고야”</p><p>“계명팀 3점” / “최고팀 5점”</p><p>“5분 타이머” / “타이머 정지”</p><p>“OX 시작” / “학생 뽑아줘”</p><p>“시상식 시작” / “수업 끝내자” → 자동 시상식</p><p>“오늘의 챔피언” / “모두 박수” / “폭죽”</p><p>“CLASS LIVE 보여줘” / “게임센터 열어줘”</p><p>“이번 주 미션 보여줘” / “SPARK 열어줘”</p>
       </div>
@@ -87,6 +82,6 @@
   <div id="toast" class="toast"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js?v=2620"></script>
-  <script src="voice.js?v=20261225-safe"></script>
+  <script src="voice.js?v=20261225-speed1"></script>
 </body>
 </html>

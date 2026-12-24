@@ -7,7 +7,7 @@ const isSingleOwner=session=>String(session?.user?.email||"").trim().toLowerCase
 const cfg=window.KMT_VOICE_CONFIG;
 const db=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{global:{headers:{"X-Client-Info":"kmt-"+(localStorage.kmtDevice||(localStorage.kmtDevice=crypto.randomUUID()))}},auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
 const $=id=>document.getElementById(id);
-const state={staff:null,periods:[],students:[],categories:[],period:null,session:null,recognition:null,listening:false,history:[],smartNameVoice:null,lastVoiceAlternatives:[]};
+const state={staff:null,periods:[],students:[],categories:[],period:null,session:null,history:[]};
 const clean=v=>v==null?"":String(v).trim();
 const esc=v=>clean(v).replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
 const localDate=()=>new Intl.DateTimeFormat("en-CA",{timeZone:cfg.timezone,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
@@ -34,14 +34,8 @@ function say(m){
 function result(kind,title,detail=""){const box=$("resultBox");box.className=`result-box ${kind}`;$("resultText").textContent=title;$("resultDetail").textContent=detail}
 function enrollment(s){return Array.isArray(s.enrollments)?(s.enrollments[0]||{}):(s.enrollments||{})}
 function rosterFor(period){return state.students.filter(s=>enrollment(s).class_period_id===period?.id)}
-const WAKE_ALIASES=["계명아","개명아","계명이야","개명이야","계명하","개명하","계명","개명","계명야","개명야","계명아아","계명아파트"];
-const voiceKey=v=>clean(v).toLowerCase().replace(/\s+/g,"");
-const aliasesFor=s=>(s?.kmt_student_voice_aliases||[]).map(a=>clean(a.alias)).filter(Boolean);
-function stripWakeWord(value){let x=clean(value),compact=voiceKey(x);const hit=[...WAKE_ALIASES].sort((a,b)=>b.length-a.length).find(a=>compact.startsWith(voiceKey(a)));if(!hit)return x;let remaining=compact.slice(voiceKey(hit).length);return remaining.trim()}
 function normalize(t){
   let x=clean(t).replace(/[,.!?~·]/g," ").replace(/\s+/g," ").trim();
-  // 호출어는 선택사항이며, 관리되는 안전한 alias만 문장 시작에서 제거한다.
-  x=stripWakeWord(x);
   // 수업 중 자연스럽게 말하는 표현을 기존 명령어로 변환.
   x=x.replace(/^(.+?)\s*(왔어|왔어요|왔습니다|왔다|도착|도착했어|도착했어요)$/,"$1 출석");
   x=x.replace(/^(.+?)\s*(출석해|출석해줘|출석 해줘|출석해주세요|출석 처리|출석처리)$/,"$1 출석");
@@ -105,8 +99,6 @@ async function boot(){
   $("app").hidden=false;
   $("staffLabel").textContent="전성권 관장 · 관장";
   await loadBase();
-  state.smartNameVoice=await import("../star/smart-name-voice.js?v=100").catch(e=>{console.warn("[SMART NAME VOICE] module unavailable",e);return null});
-  setupRecognition();
   await loadHistory();
 }
 async function loadBase(){
@@ -117,7 +109,7 @@ async function loadBase(){
   sel.innerHTML=state.periods.length?state.periods.map(x=>`<option value="${x.id}">${esc(x.code)} · ${esc(x.name)}</option>`).join(""):'<option value="">등록된 수업부 없음</option>';
   if(!state.periods.length){result("error","등록된 수업부가 없습니다.","출석 화면의 수업부 등록 상태를 확인해 주세요.");return}
   const[s,c]=await Promise.all([
-    db.from("students").select("id,student_code,name,enrollments(class_period_id,status),kmt_student_voice_aliases(id,alias,alias_key)").order("student_code"),
+    db.from("students").select("id,student_code,name,enrollments(class_period_id,status)").order("student_code"),
     db.from("star_categories").select("id,code,name,icon,sort_order").eq("is_active",true).order("sort_order")
   ]);
   const error=s.error||c.error;if(error){result("error","학생 또는 STAR 자료를 불러오지 못했습니다.",error.message);return}
@@ -139,33 +131,6 @@ async function getSession(period,{create=false,open=false}={}){
 }
 async function syncSessionInfo(){state.session=await getSession(state.period).catch(()=>null);const p=state.period;if(!p){$("sessionInfo").textContent="등록된 수업부가 없습니다.";return}const n=rosterFor(p).length;$("sessionInfo").textContent=state.session?`${p.name} · ${n}명 · ${state.session.status==="open"?"수업 진행 중":"수업 종료됨"}`:`${p.name} · ${n}명 · 오늘 수업 아직 시작 전`}
 
-function setupRecognition(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){$("speechSupport").textContent="이 브라우저는 음성인식을 지원하지 않습니다. 아래 입력창으로 같은 명령을 사용할 수 있습니다.";$("micButton").disabled=true;return}
-  const r=new SR();r.lang=cfg.language||"ko-KR";r.continuous=false;r.interimResults=false;r.maxAlternatives=5;state.recognition=r;
-  const Phrase=window.SpeechRecognitionPhrase;if(Phrase&&("phrases" in r)){try{r.phrases=[...new Set(state.students.flatMap(s=>[s.name,...aliasesFor(s)]).filter(Boolean))].map(value=>new Phrase(value,5))}catch(e){console.info("[SMART NAME VOICE] contextual biasing unavailable",e)}}
-  r.onstart=()=>{state.listening=true;$("micButton").classList.add("listening");$("recognitionState").textContent="듣는 중…"};
-  r.onend=()=>{state.listening=false;$("micButton").classList.remove("listening");$("recognitionState").textContent="대기"};
-  r.onerror=e=>{result("error","음성인식 오류",e.error||"다시 시도해 주세요.")};
-  r.onresult=async e=>{
-    const alts=Array.from(e.results[0]||[]);
-    const score=a=>{
-      const n=normalize(a.transcript), compact=n.replace(/\s/g,"");
-      let sc=Number(a.confidence||0);
-      if(/출석|지각|결석|별|STAR|스타|칭찬|잘했어|최고|MVP|엠브이피|챔피언|수업|시작|종료|마치|전원|SPARK|스파크/.test(n))sc+=2;
-      if(state.students.some(st=>[st.name,...aliasesFor(st)].some(name=>compact.includes(voiceKey(name)))))sc+=3;
-      if(state.periods.some(pd=>compact.includes(clean(pd.name).replace(/\s/g,""))||compact.includes(clean(pd.code).replace(/\s/g,""))))sc+=1;
-      return sc;
-    };
-    const alt=alts.sort((a,b)=>score(b)-score(a))[0]||e.results[0][0];
-    const text=alt.transcript,confidence=Number(alt.confidence||0);
-    $("heardBox").hidden=false;$("heardText").textContent=text;
-    $("confidenceText").textContent=confidence?`인식 신뢰도 ${Math.round(confidence*100)}%`:"";
-    const alternatives=alts.map(a=>a.transcript).filter(Boolean);state.lastVoiceAlternatives=alternatives;
-    $("commandInput").value=text;await runCommand(text,{confidence,source:"voice",alternatives});
-  };
-  $("speechSupport").textContent="한국어 음성인식 준비 완료";
-}
 
 function findPeriod(text){
   const t=text.replace(/\s/g,"");
@@ -188,35 +153,14 @@ function extractStudentTextForAction(text){
 }
 function studentMatches(text,period=null){
   const t=clean(text).replace(/\s/g,""),all=state.students||[];
-  if(state.smartNameVoice){
-    const commandTerms=["출석","지각","결석","단정별","인사별","자세별","집중별","효도별","발차기별","인성별","배려별","정리별","도전별","미션별","게임별","칭찬별","별","스타","STAR","MVP","엠브이피","챔피언"];
-    const preferredStudentIds=rosterFor(period||state.period).map(s=>s.id),alternatives=state.lastVoiceAlternatives.length?state.lastVoiceAlternatives:[text];
-    const resolved=state.smartNameVoice.resolveStudentName({alternatives,students:all,preferredStudentIds,commandTerms});
-    console.info("[SMART NAME VOICE]",{alternatives,level:resolved.level,candidates:resolved.candidates.map(x=>`${x.student.name} ${Math.round(x.score*100)}%`),final:resolved.student?.name||""});
-    if(resolved.student)return [resolved.student];if(resolved.level==="C")return resolved.candidates.map(x=>x.student);return []
-  }
   // 전체 재원생에서 성명 완전 포함 검색
   const exact=all.filter(s=>t.includes(clean(s.name).replace(/\s/g,"")));
-  if(exact.length)return exact;
-  // 관장이 승인해 등록한 음성 별칭 완전 포함 검색
-  const aliasExact=all.filter(s=>aliasesFor(s).some(alias=>t.includes(voiceKey(alias))));
-  if(aliasExact.length)return aliasExact;
-  // 명령어를 제거해 "민규 출석" -> "민규"로 검색
-  let q=t;
-  ["출석","지각","결석","별","스타","STAR","MVP","엠브이피","챔피언","칭찬","칭찬해줘","칭찬해","왔어","왔어요","왔습니다","도착","도착했어","늦었어","안왔어","안와"].forEach(w=>q=q.replaceAll(w,""));
-  q=q.replace(/^(계명아파트|계명아|개명아|계명야)/,"").trim();
-  if(!q)return [];
-  const partial=all.filter(s=>[s.name,...aliasesFor(s)].some(value=>{const n=voiceKey(value);return n.includes(q)||q.includes(n)}));
-  if(partial.length)return partial;
-  // 이름 한 글자 STT 오인식: 유일한 최단 후보일 때만 허용
-  const dist=(a,b)=>{const d=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));for(let i=0;i<=a.length;i++)d[i][0]=i;for(let j=0;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
-  const ranked=all.map(st=>({st,d:Math.min(...[st.name,...aliasesFor(st)].map(value=>dist(voiceKey(value),q)))})).sort((a,b)=>a.d-b.d);
-  return ranked.length&&ranked[0].d<=1&&(!ranked[1]||ranked[1].d>ranked[0].d)?[ranked[0].st]:[];
+  return exact;
 }
 function categoryMatches(text){const t=text.replace(/\s/g,"");return state.categories.filter(c=>t.includes(clean(c.name).replace(/별$/,""))||t.includes(clean(c.code).toLowerCase()))}
 function choose(title,items,label){return new Promise(resolve=>{const d=$("choiceDialog"),list=$("choiceList");$("choiceTitle").textContent=title;list.innerHTML="";items.forEach(item=>{const b=document.createElement("button");b.type="button";b.innerHTML=label(item);b.onclick=()=>{d.close();resolve(item)};list.appendChild(b)});d.onclose=()=>resolve(null);d.showModal()})}
 function confirmCommand(message){return new Promise(resolve=>{const d=$("confirmDialog");$("confirmMessage").textContent=message;d.returnValue="";d.onclose=()=>resolve(d.returnValue==="confirm");d.showModal()})}
-async function resolveStudent(text,period){const matches=studentMatches(text,period);state.lastVoiceAlternatives=[];if(matches.length===1)return matches[0];if(matches.length>1)return choose("누구를 말씀하셨나요?",matches,s=>`${esc(s.name)} <small>${esc(s.student_code)}</small>`);return null}
+async function resolveStudent(text,period){const matches=studentMatches(text,period);if(matches.length===1)return matches[0];if(matches.length>1)return choose("누구를 말씀하셨나요?",matches,s=>`${esc(s.name)} <small>${esc(s.student_code)}</small>`);return null}
 function defaultStarCategory(){
   const list=state.categories||[];
   if(!list.length)return null;
@@ -346,9 +290,9 @@ function playQuickStarEffect(studentName){
   }
 }
 
-async function saveStar(student,category,period){if(!await hasPermission("star"))throw new Error("STAR 지급 권한이 없습니다.");const session=await getSession(period,{create:true,open:true});const r=await db.from("star_events").insert({session_id:session.id,student_id:student.id,category_id:category.id,note:"계명아 음성명령"});if(r.error)throw r.error;return session}
+async function saveStar(student,category,period){if(!await hasPermission("star"))throw new Error("STAR 지급 권한이 없습니다.");const session=await getSession(period,{create:true,open:true});const r=await db.from("star_events").insert({session_id:session.id,student_id:student.id,category_id:category.id,note:"수업 리모컨"});if(r.error)throw r.error;return session}
 async function saveMvp(student,period){if(!await hasPermission("mvp"))throw new Error("MVP 선정 권한이 없습니다.");const session=await getSession(period,{create:true,open:true});const r=await db.from("champions").upsert({session_id:session.id,student_id:student.id,title:"오늘의 챔피언",category_id:null},{onConflict:"session_id,title"});if(r.error)throw r.error;return session}
-async function saveFamilySpark(student){if(!await hasPermission("spark"))throw new Error("SPARK 확인 권한이 없습니다.");const r=await db.rpc("kmt_record_spark_together",{p_student_id:student.id,p_axis:"family",p_activity_code:"help_first",p_partner_student_id:null,p_partner_label:"가족",p_note:"계명아 음성명령 · 가족돕기",p_activity_date:localDate(),p_idempotency_key:crypto.randomUUID()});if(r.error)throw r.error;return r.data}
+async function saveFamilySpark(student){if(!await hasPermission("spark"))throw new Error("SPARK 확인 권한이 없습니다.");const r=await db.rpc("kmt_record_spark_together",{p_student_id:student.id,p_axis:"family",p_activity_code:"help_first",p_partner_student_id:null,p_partner_label:"가족",p_note:"수업 리모컨 · 가족돕기",p_activity_date:localDate(),p_idempotency_key:crypto.randomUUID()});if(r.error)throw r.error;return r.data}
 async function setSession(period,mode){if(!await hasPermission("attendance"))throw new Error("수업 상태 변경 권한이 없습니다.");let session=await getSession(period,{create:mode==="open",open:mode==="open"});if(!session&&mode==="close")throw new Error("오늘 시작된 수업이 없습니다.");if(mode==="close"&&session.status!=="closed"){const r=await db.from("class_sessions").update({status:"closed",ended_at:new Date().toISOString()}).eq("id",session.id).select().single();if(r.error)throw r.error;session=r.data}return session}
 async function bulkPresent(period){if(!await hasPermission("attendance"))throw new Error("출석 처리 권한이 없습니다.");const session=await getSession(period,{create:true,open:true}),roster=rosterFor(period);for(const s of roster){const{data:rows,error}=await db.from("attendance").select("id,session_id,checked_at,status,checked_out_at").eq("attendance_date",localDate()).eq("student_id",s.id).order("checked_at",{ascending:false}).limit(1);if(error)throw error;const old=rows?.[0]||null;if(old&&!old.checked_out_at&&["present","late"].includes(old.status))continue;const payload={session_id:old?.session_id||session.id,student_id:s.id,attendance_date:localDate(),status:"present",checked_at:new Date().toISOString(),checked_out_at:null,points_awarded:1};const r=old?await db.from("attendance").update(payload).eq("id",old.id):await db.from("attendance").insert(payload);if(r.error)throw r.error}return roster.length}
 
@@ -402,7 +346,7 @@ function startVoiceTimer(minutes){
 }
 function stopVoiceTimer(){clearInterval(voiceTimerId);voiceTimerId=null;result("warn","타이머 정지",timerText(Math.max(0,voiceTimerLeft)));say("타이머 정지")}
 async function addTeamScore(team,points){
-  const r=await db.from("kmt_team_scores").insert({score_date:localDate(),team_name:team,points:Number(points),note:"계명아 음성명령"});
+  const r=await db.from("kmt_team_scores").insert({score_date:localDate(),team_name:team,points:Number(points),note:"수업 리모컨"});
   if(r.error)throw r.error;
 }
 async function drawAttendedStudent(period){
@@ -449,11 +393,9 @@ async function runCeremonySequence(period,{autoClose=false}={}){
   voiceMega("👏","오늘도 최고였어요!","모두 박수!",2600,"blue"); say("오늘도 모두 최고였어요. 박수!");
 }
 
-async function runCommand(raw,{confidence=1,source="text",alternatives=[raw]}={}){
-  state.lastVoiceAlternatives=source==="voice"?alternatives:[];
+async function runCommand(raw,{confidence=1,source="text"}={}){
   const normalized=normalize(raw);if(!normalized)return;
   result("warn","명령을 확인하고 있습니다…",normalized);
-  if(source==="voice"&&confidence>0&&confidence<.6){const ok=await confirmCommand(`음성 인식 신뢰도가 ${Math.round(confidence*100)}%입니다. “${raw}” 명령을 계속할까요?`);if(!ok){await logCommand({transcript:raw,normalized,commandType:"low_confidence",status:"cancelled",resultText:"낮은 신뢰도로 실행 취소",confidence,source});result("warn","실행하지 않았습니다.","다시 또렷하게 말해 주세요.");return}}
   const period=findPeriod(normalized);
   try{
     if(/(가족.*(돕기|도움)|가족돕기).*?(SPARK|스파크).*?(완료|기록)/i.test(normalized)){const studentText=extractStudentTextForAction(normalized);const student=await resolveStudent(studentText||normalized,period);if(!student)throw new Error("SPARK를 기록할 학생을 확인할 수 없습니다.");const ok=await confirmCommand(`${student.name} 학생의 가족돕기 SPARK를 완료 기록할까요?`);if(!ok){await logCommand({transcript:raw,normalized,commandType:"spark_family_help",payload:{student_id:student.id},status:"cancelled",resultText:"사용자 취소",confidence,source});return}await saveFamilySpark(student);const msg=`${student.name} 가족돕기 SPARK 기록 완료`;result("ok",msg,"SPARK 함께하기 기록에 저장했습니다.");say(msg);await logCommand({transcript:raw,normalized,commandType:"spark_family_help",payload:{student_id:student.id},status:"executed",resultText:msg,confidence,source});return}
@@ -546,7 +488,6 @@ async function runCommand(raw,{confidence=1,source="text",alternatives=[raw]}={}
 
 const loginButton=$("loginButton"); if(loginButton) loginButton.onclick=login;
 const logoutButton=$("logoutButton"); if(logoutButton) logoutButton.onclick=async()=>{await db.auth.signOut();location.reload()};
-$("micButton").onclick=()=>{if(!state.recognition)return;try{state.listening?state.recognition.stop():state.recognition.start()}catch{}};
 $("runButton").onclick=()=>runCommand($("commandInput").value,{source:"text"});$("commandInput").onkeydown=e=>{if(e.key==="Enter")runCommand($("commandInput").value,{source:"text"})};
 $("refreshButton").onclick=async()=>{await loadBase();await loadHistory();toast("새로고침 완료")};$("helpButton").onclick=()=>$("helpDialog").showModal();
 document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{let t=b.dataset.quick;if(t==="오늘 MVP")t=`오늘 ${state.period?.name||""} MVP`;if(t==="수업 종료")t=`${state.period?.name||""} 수업 종료`;$("commandInput").value=t;runCommand(t,{source:"text"})});

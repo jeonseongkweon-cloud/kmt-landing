@@ -91,9 +91,7 @@
   const visible = () => !document.hidden && !starScreen.hidden && window.innerWidth > 760;
   const busy = () => droneActive || surpriseActive || window.KMTLiveBoard?.isBlocked?.() ||
     !document.getElementById("classShowOverlay")?.hidden ||
-    !document.getElementById("liveGrowthOverlay")?.hidden ||
-    !document.getElementById("starBurst")?.hidden ||
-    !document.getElementById("growthCelebration")?.hidden;
+    !document.getElementById("starBurst")?.hidden;
   const cards = () => [...grid.querySelectorAll(":scope > .student")].filter(card => card.isConnected);
 
   const chooseTarget = () => {
