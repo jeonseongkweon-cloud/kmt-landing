@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>관장 소개 | 계명태권도</title>
-  <meta name="description" content="계명태권도 지도관장 전성권. 교육 철학, 주요 경력, 무도 단증 소개." />
+  <title>전성권 관장 — 35년 지도경력 | 계명태권도</title>
+  <meta name="description" content="계명태권도 전성권 관장 — 35년 지도경력. 무술을 가르치는 것을 넘어 아이의 성장을 함께합니다. 태권도 · 태권검도 전문교육." />
   <meta name="theme-color" content="#0b0f19" />
 
   <!-- OG (카톡 공유용) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="계명태권도" />
-  <meta property="og:title" content="관장 소개 | 계명태권도" />
-  <meta property="og:description" content="교육 철학 · 주요 경력 · 무도 단증 · 지도자 소개" />
+  <meta property="og:title" content="전성권 관장 — 35년 지도경력 | 계명태권도" />
+  <meta property="og:description" content="무술을 가르치는 것을 넘어 아이의 성장을 함께합니다." />
   <meta property="og:image" content="https://i.imgur.com/xz7WNIi.jpeg" />
 
   <style>
@@ -273,6 +273,32 @@
       line-height:1.65;
     }
     .foot strong{color:rgba(255,255,255,.88)}
+
+    /* KMT 2027 RE:BORN — 지도자 소개 카드, 기존 사진 슬라이더 유지 */
+    .profileCard{background:radial-gradient(ellipse at 15% 0%,#203650,#0b1429 76%);border-color:#bd9354;padding:clamp(18px,3vw,28px)}
+    .profileRow>div:last-child{min-width:0}
+    .pName{font-size:clamp(21px,2.7vw,30px);line-height:1.25;color:#ffe3a4;margin:6px 0 0;word-break:keep-all;overflow-wrap:break-word}
+    .pRole{line-height:1.55;font-size:15px;color:#e3e8f2;word-break:keep-all}
+    .avatar{width:88px;height:88px}
+    .profileActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+    .profileActions .homebtn{font-size:13px;line-height:1.5;min-height:44px;border-radius:9px;padding:10px 14px}
+    .profileActions .goldBtn{background:#f1d08a;color:#13233a;border-color:#f1d08a;font-weight:850}
+    .goldBtn:hover{background:#ffe3a4}
+    .greeting,.credentials{margin-top:16px;padding:clamp(20px,3vw,32px)}
+    .greeting .secTitle,.credentials .secTitle{font-size:clamp(21px,2.6vw,29px);margin-bottom:18px;color:#ffe3a4}
+    .greeting .text{line-height:1.9;font-size:15px;font-weight:500;max-width:840px;word-break:keep-all}
+    .greeting .text+.text{margin-top:13px}
+    .greeting blockquote{margin:22px 0;padding:14px 18px;border-left:3px solid #bd9354;color:#ffe3a4;font-size:clamp(18px,2.5vw,24px);font-weight:800;line-height:1.55;word-break:keep-all}
+    .greeting .signature{text-align:right;margin:20px 0 0;color:#f1d08a;font-size:16px;font-weight:850}
+    .careerList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .careerList .li{font-size:15px;word-break:keep-all}
+    .careerList .li:first-child{grid-column:1/-1;border-color:#bd9354;background:#d9ad5912}
+    .detailCareer{margin-top:18px;padding:13px 14px;border-radius:12px;border:1px solid #ffffff1a;background:#ffffff04}
+    .detailCareer summary{cursor:pointer;font-size:14px;color:#e4d1a6;font-weight:750}
+    .detailTitle{font-size:15px;color:#e9eefc;margin:0 0 10px}
+    @media(max-width:600px){.profileRow{gap:12px}.avatar{width:72px;height:72px}.pRole{font-size:14px}.careerList{grid-template-columns:1fr}.greeting .text{font-size:14px}.profileActions .homebtn{padding:10px 12px}.sliderHeader .sub{line-height:1.5}}
+    @media(prefers-reduced-motion:reduce){.slides{transition:none}}
+
   </style>
   <script src="../assets/site-nav.js" defer></script>
 </head>
@@ -300,21 +326,24 @@
           </div>
           <div>
             <div class="pTitle">계명태권도 지도관장</div>
-            <div class="pName">전 성 권</div>
-            <div class="pRole">아이의 자신감 · 예의 · 도전정신을 키우는 정통 지도</div>
+            <h1 class="pName">전성권 관장 — 35년 지도경력</h1>
+            <div class="pRole">무술을 가르치는 것을 넘어 아이의 성장을 함께합니다.</div>
           </div>
         </div>
 
-        <div class="pillRow" aria-label="핵심 경력 요약">
-          <span class="pill"><strong>국제</strong> 무도 지도자</span>
-          <span class="pill">세계태권검도연맹 총재</span>
-          <span class="pill">국제경찰무도연합회 이사장</span>
-          <span class="pill">경호·안전 분야 교육/연구</span>
+        <div class="pillRow" aria-label="계명태권도 전문교육">
+          <span class="pill">태권도 · 태권검도 전문교육</span>
+          <span class="pill">유치부 · 초등부 전문교육</span>
         </div>
 
         <div class="miniNote">
-          계명태권도는 단순히 기술을 배우는 곳이 아니라, 아이들이 <b>스스로를 믿는 힘</b>을 키우는 성장 공간입니다.<br/>
-          <em>구조 &gt;&gt; 교차원리, 교차원리 기반 무도</em>의 관점으로 <b>안전</b>과 <b>기본기</b>, 그리고 <b>인성</b>을 함께 지도합니다.
+          <b>태권도의 기본, 태권검도의 특별함.</b><br>
+          건강한 몸 · 바른 인성 · 당당한 자신감<br>
+          35년 지도경력 관장 직접지도
+        </div>
+        <div class="profileActions">
+          <a class="homebtn goldBtn" href="tel:01044772772">입관 상담 010-4477-2772</a>
+          <a class="homebtn" href="../program/">교육 프로그램</a>
         </div>
       </div>
 
@@ -361,7 +390,59 @@
       </div>
     </div>
 
-    <!-- Sections -->
+    <!-- 관장 인사말 -->
+    <section class="card section greeting" aria-labelledby="greetingTitle">
+      <h2 class="secTitle" id="greetingTitle"><span class="bar"></span>관장 인사말</h2>
+      <p class="text">안녕하십니까. 계명태권도 관장 전성권입니다.</p>
+      <p class="text">오랜 시간 아이들을 지도하면서 느낀 것은 모든 아이에게 저마다의 가능성과 성장의 속도가 있다는 것입니다.</p>
+      <p class="text">무술교육은 단순히 발차기를 잘하고 기술을 익히는 것에 그치지 않습니다. 자신의 어려움을 극복하고, 다른 사람을 존중하며, 스스로에게 자신감을 갖도록 돕는 교육이어야 합니다.</p>
+      <p class="text">계명태권도는 35년의 지도 경험을 바탕으로 태권도의 기본교육과 태권검도의 전문교육을 함께 제공하고 있습니다.</p>
+      <p class="text">또한 STAR CLASS를 통해 아이들의 작은 노력도 소중하게 여기고, 칭찬과 격려 속에서 성장할 수 있도록 지도하고자 합니다.</p>
+      <blockquote>다른 아이보다 앞서가는 것보다 어제의 자신보다 한 걸음 더 성장하는 아이.</blockquote>
+      <p class="text">그러한 아이로 성장할 수 있도록 함께하겠습니다.</p>
+      <p class="text">소중한 자녀의 건강한 성장과 행복한 미래를 위해 정성을 다하겠습니다.</p>
+      <p class="signature">계명태권도 관장 전성권</p>
+    </section>
+
+    <section class="card section credentials" aria-labelledby="careerTitle">
+      <h2 class="secTitle" id="careerTitle"><span class="bar"></span>주요 경력</h2>
+      <ul class="list careerList">
+        <li class="li"><b>35년 무술 지도경력</b></li>
+        <li class="li">계명태권도 관장</li>
+        <li class="li">유치부·초등부 전문교육</li>
+        <li class="li">태권검도 창시 및 연구·개발</li>
+        <li class="li">세계태권검도연맹 창설 및 총재</li>
+        <li class="li">국제경찰무도연합회 설립 및 운영</li>
+        <li class="li">국내외 무술교육 및 세미나 활동</li>
+      </ul>
+      <div class="profileActions">
+        <a class="homebtn" href="../taekwonkumdo/">태권검도 전문교육 소개</a>
+        <a class="homebtn" href="https://www.taekwonkumdo.org/founder/" target="_blank" rel="noopener noreferrer">태권검도 공식 지도자 소개</a>
+      </div>
+      <details class="detailCareer">
+        <summary>기존 상세 경력 및 무도 단증</summary>
+        <div class="grid2">
+          <div><h3 class="detailTitle">무도 단증</h3>
+            <ul class="list">
+              <li class="li">태권도(ipma) <b>9단</b></li>
+              <li class="li">경찰무도 <b>9단</b></li>
+              <li class="li">경호무술 <b>9단</b></li>
+              <li class="li">태권검도 <b>9단</b></li>
+              <li class="li">다수 무도 단증 보유</li>
+            </ul>
+          </div>
+          <div><h3 class="detailTitle">기존 상세 이력</h3>
+            <ul class="list">
+              <li class="li">전)국민대학교 경호보안학과 지도교수</li>
+              <li class="li">전)미국체육대학교(ASU) 무도연구소 연구교수</li>
+              <li class="li">현)호주 국제보안학교(ISC) 무도연구소 소장</li>
+              <li class="li">현)국제청소년경호단 단장</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </section>
+
     <div class="grid2">
       <div class="card section">
         <h2 class="secTitle"><span class="bar"></span>교육 철학</h2>
@@ -370,29 +451,6 @@
           계명태권도는 <b>기본기</b>를 바탕으로, <b>예절</b>과 <b>자기관리</b>, <b>도전하는 태도</b>를 함께 키우는 교육을 지향합니다.<br/>
           안전한 수련 환경 속에서 아이 한 명 한 명의 성장을 책임감 있게 지도합니다.
         </p>
-      </div>
-
-      <div class="card section">
-        <h2 class="secTitle"><span class="bar"></span>무도 단증</h2>
-        <ul class="list">
-          <li class="li">태권도(ipma) <b>9단</b></li>
-          <li class="li">경찰무도 <b>9단</b></li>
-          <li class="li">경호무술 <b>9단</b></li>
-          <li class="li">태권검도 <b>9단</b></li>
-          <li class="li">다수 무도 단증 보유</li>
-        </ul>
-      </div>
-
-      <div class="card section">
-        <h2 class="secTitle"><span class="bar"></span>주요 경력</h2>
-        <ul class="list">
-          <li class="li">현)세계태권검도연맹 명예총재</li>
-          <li class="li">현)국제경찰무도연합회 이사장</li>
-          <li class="li">전)국민대학교 경호보안학과 지도교수</li>
-          <li class="li">전)미국체육대학교(ASU) 무도연구소 연구교수</li>
-          <li class="li">현)호주 국제보안학교(ISC) 무도연구소 소장</li>
-          <li class="li">현)국제청소년경호단 단장</li>
-        </ul>
       </div>
 
       <div class="card section">
@@ -406,9 +464,15 @@
       </div>
     </div>
 
-    <div class="foot">
-      <strong>Tip</strong> · 이 페이지는 외부 이미지 링크(Imgur)를 사용합니다. 이미지가 바뀌면 링크만 교체하면 되고, 저장소 용량도 아낄 수 있습니다.
-    </div>
+    <section class="card section credentials" aria-labelledby="contactTitle">
+      <h2 class="secTitle" id="contactTitle"><span class="bar"></span>입관 상담</h2>
+      <p class="text">유치부 · 초등부 전문교육 | 35년 지도경력 관장 직접지도</p>
+      <div class="profileActions">
+        <a class="homebtn goldBtn" href="tel:01044772772">전화 상담 010-4477-2772</a>
+        <a class="homebtn" href="../#contact">카카오 상담</a>
+        <a class="homebtn" href="../star-class/">STAR CLASS</a>
+      </div>
+    </section>
   </div>
 
   <script>
