@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>초등부 전문교육 | 계명태권도</title>
-  <meta name="description" content="초등부 50분 수업. 준비운동→기본동작→일인발차기→품새→미트겨루기→인성교육→정리운동. 운영: 3:00, 3:30(도담도담), 5:40, 6:50" />
+  <meta name="description" content="초등부 전문교육. 준비운동·기본동작·일인발차기·품새·미트겨루기·인성교육·정리운동. 최신 수련시간은 공식 수련시간표에서 확인하세요." />
   <meta name="theme-color" content="#0b0f19" />
   <style>
     :root{--bg:#0b0f19;--line:rgba(36,52,90,.55);--text:#e9eefc;--muted:#a9b6d6;--accent:#ff8a00;--shadow:0 16px 40px rgba(0,0,0,.38);--r2:22px}
@@ -49,6 +49,12 @@
     .footer{margin-top:14px;padding:16px 10px;text-align:center;color:rgba(233,238,252,.60);font-size:12px}
   </style>
   <script src="../../assets/site-nav.js?v=20261226-reborn5" defer></script>
+  <link rel="canonical" href="https://계명태권도.com/program/elementary/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="초등부 전문교육 | 계명태권도" />
+  <meta property="og:description" content="초등부 전문교육. 준비운동·기본동작·일인발차기·품새·미트겨루기·인성교육·정리운동. 최신 수련시간은 공식 수련시간표에서 확인하세요." />
+  <meta property="og:url" content="https://계명태권도.com/program/elementary/" />
+  <meta property="og:image" content="https://static.wixstatic.com/media/abf917_9a323d3a71994964a4b962b29393fbf9~mv2.jpg" />
 </head>
 
 <body>
@@ -68,13 +74,6 @@
       const PAGE = {
         title: "스스로 도전하고, 당당하게 성장하는 아이",
         desc: "체계적인 태권도와 태권검도 수련을 통해 집중력과 절제력, 도전정신을 기르고 STAR CLASS를 통해 자신의 노력과 성장을 경험합니다.",
-        times: [
-          {label:"초등부", time:"2:50 ~ 3:40"},
-          {label:"도담도담반", time:"3:30 ~ 4:20"},
-          {label:"초등부", time:"5:40 ~ 6:30"},
-          {label:"초등부", time:"6:50 ~ 7:40"}
-        ],
-        hint: "각 반은 아이 성향/목표에 따라 안내합니다. (모든 수업 50분)",
         flow: [
           {i:"1", t:"준비운동", d:"부상 예방 + 집중 모드 전환."},
           {i:"2", t:"기본동작", d:"자세·중심·정확도를 올려 발차기 기반을 만듭니다."},
@@ -120,8 +119,8 @@
             <div style="font-weight:950;font-size:14px">초등부 운영 시간</div>
             <div class="badge">50분 수업</div>
           </div>
-          <div id="times"></div>
-          <div class="hint" id="hint"></div>
+          <div class="hint">각 반은 아이 성향과 목표에 따라 안내합니다. 최신 운영 시간은 공식 수련시간표를 확인해 주세요.</div>
+          <div class="btnRow"><a class="btn primary" href="../../schedule/">최신 수련시간표</a><a class="btn" href="../../winter-class/">겨울방학 특별수련</a></div>
         </div>
       </div>
     </section>
@@ -175,15 +174,6 @@
     $("btnKids").href    = PAGE.links.kids;
     $("btnStar").href    = PAGE.links.star;
     $("btnTaekwonkumdo").href = PAGE.links.taekwonkumdo;
-
-    const times = $("times");
-    PAGE.times.forEach(t=>{
-      const d = document.createElement("div");
-      d.className = "timeRow";
-      d.innerHTML = `<span>${t.label}</span><b>${t.time}</b>`;
-      times.appendChild(d);
-    });
-    $("hint").textContent = "※ " + PAGE.hint;
 
     const flow = $("flow");
     PAGE.flow.forEach(s=>{

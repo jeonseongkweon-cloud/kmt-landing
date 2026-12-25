@@ -368,6 +368,12 @@
 
   </style>
   <script src="../assets/site-nav.js?v=20261226-reborn5" defer></script>
+  <link rel="canonical" href="https://계명태권도.com/program/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="교육 프로그램 | 계명태권도 태권도 · 태권검도 전문교육" />
+  <meta property="og:description" content="계명태권도 태권도 · 태권검도 전문교육과 STAR CLASS. 35년 지도경력 관장 직접지도, 유치부·초등부 전문교육 및 입관 상담 안내." />
+  <meta property="og:url" content="https://계명태권도.com/program/" />
+  <meta property="og:image" content="https://static.wixstatic.com/media/abf917_9a323d3a71994964a4b962b29393fbf9~mv2.jpg" />
 </head>
 
 <body>
@@ -408,30 +414,6 @@
           star: "../star-class/",
           contact: "../#contact"
         },
-
-        // ✅ 시간표(정확 반영: 유치부전용 4:30~5:15)
-        scheduleTitle: "운영 시간 요약",
-        scheduleDesc:
-          "아이의 하교 시간/컨디션에 맞춰 선택할 수 있도록 시간대를 운영합니다. (모든 수업 50분 기준)",
-        scheduleCards: [
-          {
-            title:"유치부(전용수련)",
-            badge:"4:30 ~ 5:15",
-            rows:[ { label:"유치부 전용", time:"4:30 ~ 5:15" } ],
-            hint:"유치부는 ‘예측 가능한 순서’로 안정감과 집중력을 만들어 줍니다."
-          },
-          {
-            title:"초등부",
-            badge:"3:00 / 3:30 / 5:40 / 6:50",
-            rows:[
-              { label:"초등부", time:"3:00 ~ 3:50" },
-              { label:"도담도담반", time:"3:30 ~ 4:20" },
-              { label:"초등부", time:"5:40 ~ 6:30" },
-              { label:"초등부", time:"6:50 ~ 7:40" }
-            ],
-            hint:"기본동작→발차기→품새→미트→인성→정리운동, 50분 완성 루틴입니다."
-          }
-        ],
 
         // 프로그램 카드(허브)
         programTitle: "3대 핵심 교육체계",
@@ -571,13 +553,13 @@
 
     <!-- Timetable -->
     <div class="sectionTitle">
-      <h2 id="scheduleTitle"></h2>
-      <div class="mini">기존 운영 시간 참고</div>
+      <h2 id="scheduleTitle">수련시간표</h2>
+      <div class="mini">공식 시간표 안내</div>
     </div>
     <section class="panel reveal">
       <div class="panelHead">
-        <b>기존 시간표 요약</b>
-        <span class="mini" id="scheduleDesc"></span>
+        <b>최신 수련시간 안내</b>
+        <span class="mini">정규수련 및 겨울방학 특별수련</span>
       </div>
       <div class="panelBody">
         <div class="callout scheduleNotice">
@@ -587,7 +569,6 @@
             <a class="btn" href="../winter-class/">겨울방학 특별수련</a>
           </div>
         </div>
-        <details class="oldSchedule"><summary>기존 운영 시간 요약 보기</summary><div class="grid" id="scheduleGrid"></div></details>
       </div>
     </section>
 
@@ -711,27 +692,6 @@
     $("btnKids").href      = PROGRAM.links.kids;
     $("btnElem").href      = PROGRAM.links.elementary;
     $("btnContactTop").href= PROGRAM.links.contact;
-
-    // schedule
-    $("scheduleTitle").textContent = PROGRAM.scheduleTitle;
-    $("scheduleDesc").textContent  = PROGRAM.scheduleDesc;
-
-    const sg = $("scheduleGrid");
-    PROGRAM.scheduleCards.forEach(c=>{
-      const div = document.createElement("div");
-      div.className = "timeCard";
-      div.innerHTML = `
-        <div class="timeTop">
-          <div class="timeTitle">${c.title}</div>
-          <div class="badge">${c.badge}</div>
-        </div>
-        ${c.rows.map(r=>`
-          <div class="timeRow"><span>${r.label}</span><b>${r.time}</b></div>
-        `).join("")}
-        ${c.hint ? `<div class="hint">※ ${c.hint}</div>` : ``}
-      `;
-      sg.appendChild(div);
-    });
 
     // program cards
     $("programTitle").textContent = PROGRAM.programTitle;
