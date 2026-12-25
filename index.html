@@ -45,7 +45,7 @@
   <script>
     const KMT = {
       dojoName: "계명태권도",
-      subTitle: "태권검도 전문교육 도장",
+      subTitle: "태권도 · 태권검도 전문교육",
       slogan: "태권도의 기본,\n태권검도의 특별함.",
 
       phone: "010-4477-2772",
@@ -842,7 +842,7 @@
 
   </style>
 
-  <script src="assets/site-nav.js?v=20261226-taekwonkumdo" defer></script>
+  <script src="assets/site-nav.js?v=20261226-reborn5" defer></script>
 </head>
 
 <body>
@@ -858,16 +858,13 @@
             <div class="logo" id="logo"></div>
             <div class="brandText">
               <div class="t1" id="dojoName">계명태권도</div>
-              <div class="t2" id="subTitle">태권검도 전문교육 도장</div>
+              <div class="t2" id="subTitle">태권도 · 태권검도 전문교육</div>
             </div>
           </div>
           <h1 id="slogan">태권도의 기본,<br>태권검도의 특별함.</h1>
-          <p class="heroAudience">유치부·초등부 맞춤 태권도·태권검도 교육</p>
+          <p class="heroAudience">유치부 · 초등부 전문교육<br>건강한 몸 · 바른 인성 · 당당한 자신감</p>
           <div class="heroCoach">
             <a href="coach/" class="heroCoachName">35년 지도경력 관장 직접지도</a>
-            <div class="heroCoachLinks">
-              <a href="https://www.taekwonkumdo.org/founder/" target="_blank" rel="noopener noreferrer">전성권 관장 공식 소개</a>
-            </div>
           </div>
         </div>
 
@@ -952,23 +949,6 @@
       <a class="tile" href="notice/"><div class="ico">📢</div><div class="label">공지사항</div><div class="sub">최근 소식</div></a>
     </div>
 
-    <!-- =====================================================
-      ✅ NEW: 홈 화면에 추가(바로가기) 안내 (설치 유도 X)
-    ====================================================== -->
-    <section class="homeAddBar" id="homeAddBar" aria-label="홈 화면에 추가 안내">
-      <div class="homeAddInner">
-        <div class="homeAddLeft">
-          <span class="homeAddPill">📲 바로가기</span>
-          <div class="homeAddText" title="홈 화면에 추가하면 1초 접속">
-            홈 화면에 추가하면 <b>바로가기 아이콘</b>이 생겨요.
-          </div>
-        </div>
-        <div class="homeAddActions">
-          <button class="homeAddBtn primary" id="homeAddHowBtn" type="button">홈 화면에 추가</button>
-          <button class="homeAddBtn" id="homeAddHideBtn" type="button">닫기</button>
-        </div>
-      </div>
-    </section>
 
     <!-- 신규 학부모 안내 -->
     <section class="panel" id="intro">
@@ -997,12 +977,13 @@
     </section>
 
     <section class="panel" id="juniorPressIntro">
-      <div class="panelHeader"><b>📷 GN24 꿈나무 기자단</b></div>
+      <div class="panelHeader"><b>특별활동</b></div>
       <div class="items">
         <div class="noteBox">
-          아이들이 일상에서 주제를 발견하고, 직접 질문하며 취재합니다.
+          <b>GN24 꿈나무 기자단</b><br>아이들이 일상에서 주제를 발견하고, 직접 질문하며 취재합니다.
           자신의 생각을 글로 정리한 뒤 실제 뉴스 기사로 발행하는 경험으로 이어집니다.
         </div>
+        <div class="noteBox" style="margin-top:8px"><b>봉사활동</b><br>배려와 책임을 실천하는 인성교육 특별활동입니다.</div>
       </div>
     </section>
 
@@ -1049,6 +1030,24 @@
 
       <div style="margin-top:10px; color:rgba(233,238,252,.60); font-size:12px; text-align:center;">
         © <span id="dojoName2"></span> · All rights reserved.
+      </div>
+    </section>
+
+    <!-- =====================================================
+      ✅ NEW: 홈 화면에 추가(바로가기) 안내 (설치 유도 X)
+    ====================================================== -->
+    <section class="homeAddBar" id="homeAddBar" aria-label="홈 화면에 추가 안내">
+      <div class="homeAddInner">
+        <div class="homeAddLeft">
+          <span class="homeAddPill">📲 바로가기</span>
+          <div class="homeAddText" title="홈 화면 바로가기 안내">
+            필요한 분은 홈 화면에 바로가기를 추가할 수 있습니다.
+          </div>
+        </div>
+        <div class="homeAddActions">
+          <button class="homeAddBtn primary" id="homeAddHowBtn" type="button">홈 화면에 추가</button>
+          <button class="homeAddBtn" id="homeAddHideBtn" type="button">닫기</button>
+        </div>
       </div>
     </section>
 
@@ -1287,7 +1286,7 @@
     imgs.forEach((src,i)=>{
       const layer = document.createElement("div");
       layer.className = "layer" + (i===0 ? " on" : "");
-      layer.style.backgroundImage = `url('${src}')`;
+      if(i===0) layer.style.backgroundImage = `url('${src}')`;
       hero.appendChild(layer);
 
       const dot = document.createElement("div");
@@ -1296,14 +1295,39 @@
       dots.appendChild(dot);
     });
 
-    function show(n){
+    const slideLayers = [...hero.querySelectorAll(".layer")];
+    const pendingSlides = new Map();
+    let slideRequest = 0;
+    function prepareSlide(n){
+      if(slideLayers[n].style.backgroundImage) return Promise.resolve(true);
+      if(pendingSlides.has(n)) return pendingSlides.get(n);
+      const job = new Promise(resolve=>{
+        const photo = new Image();
+        photo.onload = ()=>{
+          slideLayers[n].style.backgroundImage = `url('${imgs[n]}')`;
+          resolve(true);
+        };
+        photo.onerror = ()=>resolve(false);
+        photo.src = imgs[n];
+      });
+      pendingSlides.set(n, job);
+      job.then(()=>pendingSlides.delete(n));
+      return job;
+    }
+    function prefetchNext(){
+      if(imgs.length > 1 && !document.hidden) prepareSlide((idx+1)%imgs.length);
+    }
+    async function show(n){
+      const request = ++slideRequest;
+      if(!await prepareSlide(n) || request!==slideRequest) return;
       idx = n;
-      const layers = hero.querySelectorAll(".layer");
-      layers.forEach((el,i)=>el.classList.toggle("on", i===idx));
+      slideLayers.forEach((el,i)=>el.classList.toggle("on", i===idx));
       [...dots.children].forEach((el,i)=>el.classList.toggle("on", i===idx));
+      setTimeout(prefetchNext, 800);
     }
     if(imgs.length > 1){
-      setInterval(()=>show((idx+1)%imgs.length), 3200);
+      setTimeout(prefetchNext, 1200);
+      setInterval(()=>{ if(!document.hidden) show((idx+1)%imgs.length); }, 3200);
     }
 
     document.querySelectorAll('a[href^="#"]').forEach(a=>{

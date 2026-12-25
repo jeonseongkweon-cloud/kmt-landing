@@ -21,8 +21,8 @@
   <script>
     const KMT = {
       dojoName: "계명태권도",
-      subTitle: "유치부 · 초등 저학년 맞춤 | 안전하고 따뜻한 지도",
-      slogan: "더블크로스 공식지정도장",
+      subTitle: "태권도 · 태권검도 전문교육",
+      slogan: "태권도의 기본, 태권검도의 특별함.",
 
       phone: "010-4477-2772",
       bandUrl: "https://band.us/n/a8a7b9Xahdgb8",
@@ -379,8 +379,11 @@
       .hero h1{font-size:23px}
       .heroImage{aspect-ratio: 5 / 5; min-height:220px}
     }
+    .hero h1{color:#f6d36b;word-break:keep-all;overflow-wrap:anywhere}
+    .firstCore .title{font-weight:900;color:#f6d36b;margin-bottom:5px}
+    @media(min-width:720px){.firstCore{grid-template-columns:repeat(3,minmax(0,1fr))}}
   </style>
-  <script src="../assets/site-nav.js" defer></script>
+  <script src="../assets/site-nav.js?v=20261226-reborn5" defer></script>
 </head>
 
 <body>
@@ -406,20 +409,32 @@
       <div class="heroImage" id="heroImage">
         <div class="heroBox">
           <div class="heroKicker"><span class="dot"></span> 처음 오신 학부모님을 위한 안내</div>
-          <h1>처음 등록 전에 궁금한 내용을<br/>한 번에 정리해 두었습니다.</h1>
-          <p>
-            계명태권도는 <b style="color:#f6d36b">유치부·초등부 전문 수련 도장</b>입니다.<br/>
-            처음 오신 분들이 가장 궁금해하시는 <b>등록 절차, 도복, 가방, 차량, 보강수업, 문의 방법</b>을
-            읽기 쉽게 정리했습니다.
+          <h1>우리 아이의 첫 무술교육, 계명태권도와 함께하세요.</h1>
+          <p><b style="color:#f6d36b">35년 지도경력 관장 직접지도</b><br>
+            태권도 · 태권검도 전문교육<br>
+            유치부 · 초등부 전문교육
           </p>
         </div>
       </div>
 
       <div class="heroBtns">
-        <a class="btn primary" id="callHero" href="#">📞 전화 문의</a>
-        <a class="btn" id="programHero" href="#">🥋 수련 프로그램 보기</a>
+        <a class="btn primary" id="callHero" href="#">입관 상담 010-4477-2772</a>
+        <a class="btn" id="programHero" href="#">교육 프로그램</a>
+        <a class="btn" href="../taekwonkumdo/">태권검도 전문교육</a>
+        <a class="btn" href="../star-class/">STAR CLASS</a>
         <a class="btn" id="planHero" href="#">📘 수련 계획표 보기</a>
         <a class="btn" id="scheduleHero" href="#">🗓️ 수련 시간표 보기</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panelHead"><b>3대 핵심 교육</b></div>
+      <div class="items">
+        <div class="introGrid firstCore">
+          <div class="card"><div class="title">태권도</div><div class="txt">모든 성장의 기본</div></div>
+          <a class="card" href="../taekwonkumdo/"><div class="title">태권검도</div><div class="txt">계명태권도의 특별함</div></a>
+          <a class="card" href="../star-class/"><div class="title">STAR CLASS</div><div class="txt">아이들의 노력과 성장 지원</div></a>
+        </div>
       </div>
     </section>
 
@@ -477,7 +492,7 @@
               <span class="badge">핵심</span>
             </div>
             <div class="txt">
-              <span class="accent">유치부·초등부 전문</span> 수련 도장입니다.<br/>
+              <span class="accent">유치부 · 초등부 전문교육</span>을 운영하는 태권도 · 태권검도 전문교육 도장입니다.<br/>
               단순히 운동만 하는 곳이 아니라,
               <b>기본기 · 체력 · 예절 · 집중력 · 자신감</b>을 함께 성장시키는 방향으로 지도합니다.
             </div>

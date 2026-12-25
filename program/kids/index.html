@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>유치부 프로그램 | 계명태권도</title>
+  <title>유치부 전문교육 | 계명태권도</title>
   <meta name="description" content="유치부 전용 50분 수업. 준비운동→기본동작→앉아 발차기→성장체조→학교체육→인성교육. 전용시간 4:30~5:15" />
   <meta name="theme-color" content="#0b0f19" />
 
@@ -100,7 +100,7 @@
 
     .footer{margin-top:14px;padding:16px 10px;text-align:center;color:rgba(233,238,252,.60);font-size:12px}
   </style>
-  <script src="../../assets/site-nav.js" defer></script>
+  <script src="../../assets/site-nav.js?v=20261226-reborn5" defer></script>
 </head>
 
 <body>
@@ -109,8 +109,8 @@
       <div class="brand">
         <div class="logo">🧸</div>
         <div>
-          <div class="t1">유치부 프로그램</div>
-          <div class="t2">구조 >> 교차원리, 교차원리 기반 무도</div>
+          <div class="t1">유치부 전문교육</div>
+          <div class="t2">태권도 · 태권검도 전문교육</div>
         </div>
       </div>
       <a class="homeBtn" href="../../">🏠 홈으로</a>
@@ -118,8 +118,8 @@
 
     <script>
       const PAGE = {
-        title: "유치부 전용 50분 프로그램 (4:30 ~ 5:20)",
-        desc: "유치부는 ‘즐겁게 시작’이 핵심입니다. 예측 가능한 순서로 안정감과 집중을 만들고, 균형감각/기초체력/예절 습관을 자연스럽게 연결합니다.",
+        title: "즐겁게 배우고, 건강하게 성장하는 아이",
+        desc: "태권도와 태권검도를 통해 기초체력과 균형감각을 기르고, 친구들과 함께하는 수련 속에서 바른 예절과 자신감을 키워갑니다.",
         pills: [
           {dot:"acc", text:"유치부 전용시간"},
           {dot:"good", text:"50분 루틴"},
@@ -139,8 +139,8 @@
         links: {
           programHub: "../",
           elem: "../elementary/",
-          growth: "../growth/",
-          dc: "../doublecross/",
+          star: "../../star-class/",
+          taekwonkumdo: "../../taekwonkumdo/",
           contact: "../../#contact"
         }
       };
@@ -149,14 +149,15 @@
     <section class="hero">
       <h1 id="h1"></h1>
       <p id="p"></p>
+      <p style="margin-top:10px;color:#f6d36b;font-weight:800">즐거운 수련 · 바른 생활습관 · 건강한 성장</p>
       <div class="pills" id="pills"></div>
 
       <div class="btnRow">
         <a class="btn primary" id="btnContact" href="#">카톡 문의</a>
         <a class="btn" id="btnHub" href="#">프로그램 허브</a>
         <a class="btn" id="btnElem" href="#">초등부</a>
-        <a class="btn" id="btnGrowth" href="#">성장관리</a>
-        <a class="btn" id="btnDC" href="#">DOUBLE CROSS</a>
+        <a class="btn" id="btnStar" href="#">STAR CLASS</a>
+        <a class="btn" id="btnTaekwonkumdo" href="#">태권검도 전문교육</a>
       </div>
     </section>
 
@@ -199,7 +200,7 @@
             <span class="mini">놀이형 루틴 + 기본 습관</span>
           </div>
           <div class="ytFrameWrap">
-            <iframe id="yt"
+            <iframe id="yt" loading="lazy"
               src=""
               title="유치부 대표 영상"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -235,8 +236,8 @@
     $("btnContact").href = PAGE.links.contact;
     $("btnHub").href     = PAGE.links.programHub;
     $("btnElem").href    = PAGE.links.elem;
-    $("btnGrowth").href  = PAGE.links.growth;
-    $("btnDC").href      = PAGE.links.dc;
+    $("btnStar").href    = PAGE.links.star;
+    $("btnTaekwonkumdo").href = PAGE.links.taekwonkumdo;
 
     $("timeBadge").textContent = PAGE.schedule.badge;
     $("timeLine").textContent  = PAGE.schedule.badge;
@@ -250,7 +251,7 @@
       flow.appendChild(li);
     });
 
-    $("yt").src = `https://www.youtube.com/embed/${PAGE.youtubeId}`;
+    $("yt").src = `https://www.youtube.com/embed/${PAGE.youtubeId}?autoplay=0`;
     $("year").textContent = new Date().getFullYear();
   </script>
 </body>

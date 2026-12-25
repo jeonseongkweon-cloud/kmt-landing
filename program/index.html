@@ -367,7 +367,7 @@
     @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 
   </style>
-  <script src="../assets/site-nav.js" defer></script>
+  <script src="../assets/site-nav.js?v=20261226-reborn5" defer></script>
 </head>
 
 <body>
@@ -403,8 +403,6 @@
         links: {
           kids: "./kids/",
           elementary: "./elementary/",
-          growth: "./growth/",
-          doublecross: "./doublecross/",
           taekwondo: "#ageEducation",
           taekwonkumdo: "../taekwonkumdo/",
           star: "../star-class/",
@@ -651,12 +649,8 @@
       <div class="panelBody">
         <ul class="list">
           <li class="li"><div><b>GN24 꿈나무 기자단</b><span>관찰하고 질문하며 글로 표현하는 특별활동</span></div></li>
-          <li class="li"><div><b>봉사활동</b><span>배려와 책임을 실천하는 특별활동</span></div></li>
+          <li class="li"><div><b>봉사활동</b><span>배려와 책임을 실천하는 인성교육 특별활동</span></div></li>
         </ul>
-        <details class="oldSchedule legacyResources">
-          <summary>기존 프로그램 자료</summary>
-          <div class="btnRow"><a class="btn" id="btnGrowth" href="#">성장관리</a><a class="btn" id="btnDC" href="#">DOUBLE CROSS</a></div>
-        </details>
       </div>
     </section>
 
@@ -687,8 +681,8 @@
         <a href="../">홈으로</a>
         <a id="footKids" href="#">유치부</a>
         <a id="footElem" href="#">초등부</a>
-        <a id="footGrowth" href="#">성장관리</a>
-        <a id="footDC" href="#">DOUBLE CROSS</a>
+        <a href="../star-class/">STAR CLASS</a>
+        <a href="../taekwonkumdo/">태권검도 전문교육</a>
       </div>
     </div>
 
@@ -716,8 +710,6 @@
     // top quick buttons
     $("btnKids").href      = PROGRAM.links.kids;
     $("btnElem").href      = PROGRAM.links.elementary;
-    $("btnGrowth").href    = PROGRAM.links.growth;
-    $("btnDC").href        = PROGRAM.links.doublecross;
     $("btnContactTop").href= PROGRAM.links.contact;
 
     // schedule
@@ -779,8 +771,8 @@
         </div>
         <div class="ytFrameWrap">
           <iframe
-            src="https://www.youtube.com/embed/${v.youtubeId}"
-            title="${v.title}"
+            src="https://www.youtube.com/embed/${v.youtubeId}?autoplay=0"
+            title="${v.title}" loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen></iframe>
         </div>
@@ -831,8 +823,6 @@
     // footer links
     $("footKids").href   = PROGRAM.links.kids;
     $("footElem").href   = PROGRAM.links.elementary;
-    $("footGrowth").href = PROGRAM.links.growth;
-    $("footDC").href     = PROGRAM.links.doublecross;
 
     // year
     $("year").textContent = new Date().getFullYear();
