@@ -55,4 +55,10 @@
     <priority>0.8</priority>
   </url>
 
+  <url>
+    <loc>https://계명태권도.com/taekwonkumdo/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
 </urlset>

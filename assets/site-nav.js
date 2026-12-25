@@ -12,7 +12,7 @@
   const hiddenParentPaths=new Set(["verification/","gallery/"]);
   const groups=[
     {title:"도장소개",desc:"계명태권도의 교육 방향과 지도자를 소개합니다.",links:[["처음 오신 학부모 안내","first/"],["지도자 소개","coach/"],["자주 묻는 질문","#faq"]]},
-    {title:"교육·프로그램",desc:"아이의 연령과 성장 단계에 맞는 수련을 확인하세요.",links:[["프로그램 전체","program/"],["유치부 프로그램","program/kids/"],["초등부 프로그램","program/elementary/"],["성장관리 프로그램","program/growth/"],["DOUBLE CROSS","program/doublecross/"]]},
+    {title:"교육·프로그램",desc:"아이의 연령과 성장 단계에 맞는 수련을 확인하세요.",links:[["프로그램 전체","program/"],["태권검도 전문교육","taekwonkumdo/"],["유치부 프로그램","program/kids/"],["초등부 프로그램","program/elementary/"],["성장관리 프로그램","program/growth/"],["DOUBLE CROSS","program/doublecross/"]]},
     {title:"수련안내",desc:"수련 시간과 월간 계획, 심사 절차를 안내합니다.",links:[["수련시간표","schedule/"],["이번 달 수련계획","plan/"],["승급·승단심사 안내","exam/"]]},
     {title:"우리아이 성장",desc:"아이의 수련 기록과 성장 과정을 확인하세요.",links:[["수련생 조회","verification/"],["성장 포인트 조회","growth/"],["포인트 항목","growth/items/"],["성장 랭킹","growth/rank/"],["운영 안내","growth/guide/"],["갤러리·영상","gallery/"]]},
     {title:"소식·미디어",desc:"계명태권도의 최근 소식과 생생한 모습을 전합니다.",links:[["공지사항","notice/"],["갤러리·영상","gallery/"],["공식 유튜브","https://www.youtube.com/@%EA%B3%84%EB%AA%85%ED%83%9C%EA%B6%8C%EB%8F%84%EC%9A%B8%EC%82%B0",true]]},
