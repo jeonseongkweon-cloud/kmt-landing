@@ -771,6 +771,19 @@
       .sc-promo-art{width:122%;max-width:unset;translate:-7% 0}
     }
 
+  
+    /* 2027 겨울방학 특별수련 (홈 전용) */
+    #winterClassPromo{margin-top:14px}
+    #winterClassPromo .sc-promo{grid-template-columns:minmax(0,1fr) minmax(0,48%);min-height:0;background:radial-gradient(ellipse at 85% 30%,#1b4972,#0b234a 55%,#0a172e)}
+    #winterClassPromo .sc-promo h2{font-size:clamp(25px,3.6vw,42px);line-height:1.18}
+    #winterClassPromo .sc-promo-art{width:100%;max-width:none;mask-image:none;translate:none;align-self:stretch;object-fit:contain;background:#0b234a}
+    @media(max-width:600px){
+      #winterClassPromo .sc-promo{grid-template-columns:1fr}
+      #winterClassPromo .sc-promo-art{grid-row:1}
+      #winterClassPromo .sc-promo-copy{padding:14px 16px 16px}
+      #winterClassPromo .sc-promo h2{font-size:25px}
+    }
+
   </style>
 
   <script src="assets/site-nav.js?v=20261221-parent-nav" defer></script>
@@ -819,6 +832,20 @@
           <button class="homeAddBtn" id="homeAddHideBtn" type="button">닫기</button>
         </div>
       </div>
+    </section>
+
+    <!-- 2027 겨울방학 특별수련 -->
+    <section id="winterClassPromo" aria-labelledby="winterClassTitle">
+      <a class="sc-promo" href="winter-class/">
+        <div class="sc-promo-copy">
+          <p class="sc-promo-kicker">2027.01.11 ~ 02.26 · 유치부·초등부</p>
+          <h2 id="winterClassTitle">겨울방학 특별수련</h2>
+          <p class="sc-promo-slogan">태권도 · 태권검도 · STAR CLASS</p>
+          <p class="sc-promo-philosophy">오전·오후 수련반 운영</p>
+          <span class="sc-promo-cta">특별수련 시간표 보기 <span aria-hidden="true">→</span></span>
+        </div>
+        <img class="sc-promo-art" src="winter-class/assets/winter-2027.webp" width="1199" height="675" loading="lazy" decoding="async" alt="">
+      </a>
     </section>
 
     <!-- 계명태권도 소식: 중복 공지 영역을 하나로 통합 -->

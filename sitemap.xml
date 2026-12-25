@@ -49,4 +49,10 @@
     <priority>0.8</priority>
   </url>
 
+  <url>
+    <loc>https://계명태권도.com/winter-class/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
 </urlset>
